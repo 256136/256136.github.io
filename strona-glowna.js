@@ -69,8 +69,10 @@ wyborMiastaGlownej.addEventListener("change", pobierzPogodeGlownej);
 pobierzPogodeGlownej();
 window.setInterval(pobierzPogodeGlownej, 15 * 60 * 1000);
 
-try {
+async function wczytajMapeGlownej() {
+  try {
     if (typeof L === "undefined") throw new Error("Brak biblioteki mapy");
+    const obiekty = await pobierzObiekty();
     const literyGlownej = {slonce: "S", wiatr: "W", woda: "H", biomasa: "B", biogaz: "G", geotermia: "T"};
     const mapaGlownej = L.map("mapa-glowna", {scrollWheelZoom: false}).setView([52.2, 19], 5);
     mapaGlownej.attributionControl.setPrefix(false);
@@ -94,4 +96,6 @@ try {
 } catch (blad) {
     document.querySelector("#mapa-glowna").hidden = true;
     statusMapyGlownej.textContent = "Nie udało się wczytać mapy. Otwórz pełną mapę poniżej.";
+  }
 }
+wczytajMapeGlownej();

@@ -1,6 +1,7 @@
 const litery = {slonce: "S", wiatr: "W", woda: "H", biomasa: "B", biogaz: "G", geotermia: "T"};
 const filtrEnergii = document.querySelector("#filtr-energii");
 const statusMapy = document.querySelector("#status-mapy");
+let obiekty = [];
 let mapa;
 let warstwaObiektow;
 
@@ -23,7 +24,8 @@ function aktualizujMape() {
             popupAnchor: [11, -24]
         });
         L.marker([obiekt.lat, obiekt.lon], {icon: ikona, title: obiekt.nazwa, alt: obiekt.nazwa, keyboard: true})
-            .bindPopup(`<strong>${obiekt.nazwa}</strong><p>${obiekt.etykieta}<br>${obiekt.miejsce}</p><p><b>Moc / rodzaj:</b> ${obiekt.moc}</p><p>${obiekt.opis}</p>`)
+            .bindPopup(`<strong>${bezpiecznyTekst(obiekt.nazwa)}</strong><p>${bezpiecznyTekst(obiekt.etykieta)}<br>${bezpiecznyTekst(obiekt.miejsce)}</p><p><b>Moc / rodzaj:</b> ${bezpiecznyTekst(obiekt.moc)}</p><p>${bezpiecznyTekst(obiekt.opis)}</p><a href="#pogoda-obiektu">Pogoda w okolicy</a>`)
+            .on("click", function () { wybierzObiekt(obiekt); })
             .addTo(warstwaObiektow);
     });
     const liczba = widoczne.length;
@@ -45,7 +47,6 @@ try {
     document.querySelector("#mapa").hidden = true;
 }
 filtrEnergii.addEventListener("change", aktualizujMape);
-aktualizujMape();
 
 const wyborMiasta = document.querySelector("#wybor-miasta");
 const kontenerMiast = document.querySelector("#miasta");
@@ -115,6 +116,145 @@ async function pobierzPogode() {
         przyciskOdswiez.disabled = false;
     }
 }
+
+const listaObiektow = document.querySelector("#lista-obiektow");
+const statusListyObiektow = document.querySelector("#status-listy-obiektow");
+const statusPogodyObiektu = document.querySelector("#status-pogody-obiektu");
+const wynikPogodyObiektu = document.querySelector("#wynik-pogody-obiektu");
+let wybranyObiekt = null;
+let kontrolerObiektu = null;
+let numerPobraniaObiektu = 0;
+
+function bezpiecznyTekst(wartosc) {
+    return String(wartosc ?? "brak danych").replace(/[&<>"']/g, function (znak) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[znak];
+    });
+}
+
+function formatujDzien(dataISO) {
+    if (typeof dataISO !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dataISO)) return "Brak daty";
+    const data = new Date(`${dataISO}T12:00:00Z`);
+    if (Number.isNaN(data.getTime())) return "Brak daty";
+    return new Intl.DateTimeFormat("pl-PL", {
+        weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Warsaw"
+    }).format(data);
+}
+
+function przygotujListeObiektow() {
+    listaObiektow.textContent = "";
+    obiekty.forEach(function (obiekt) {
+        const pozycja = document.createElement("li");
+        const przycisk = document.createElement("button");
+        const nazwa = document.createElement("strong");
+        const rodzaj = document.createElement("span");
+        przycisk.type = "button";
+        przycisk.className = "wybor-obiektu";
+        przycisk.dataset.id = String(obiekt.id);
+        przycisk.setAttribute("aria-pressed", "false");
+        nazwa.textContent = obiekt.nazwa;
+        rodzaj.textContent = obiekt.etykieta;
+        przycisk.appendChild(nazwa);
+        przycisk.appendChild(rodzaj);
+        przycisk.addEventListener("click", function () { wybierzObiekt(obiekt); });
+        pozycja.appendChild(przycisk);
+        listaObiektow.appendChild(pozycja);
+    });
+    statusListyObiektow.textContent = `Dostępne obiekty: ${obiekty.length}.`;
+}
+
+function wybierzObiekt(obiekt) {
+    wybranyObiekt = obiekt;
+    listaObiektow.querySelectorAll("button").forEach(function (przycisk) {
+        przycisk.setAttribute("aria-pressed", String(przycisk.dataset.id === String(obiekt.id)));
+    });
+    pobierzPogodeObiektu(obiekt);
+}
+
+function prognozaObiektu(daily) {
+    if (!daily || !Array.isArray(daily.time) || !daily.time.length) return "<p>Prognoza jest chwilowo niedostępna.</p>";
+    const wiersze = daily.time.slice(0, 3).map(function (data, indeks) {
+        const min = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min[indeks] : null;
+        const max = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max[indeks] : null;
+        const opady = Array.isArray(daily.precipitation_sum) ? daily.precipitation_sum[indeks] : null;
+        return `<tr><th scope="row">${bezpiecznyTekst(formatujDzien(data))}</th><td>${pokazLiczbe(min, "°C", 1)}</td><td>${pokazLiczbe(max, "°C", 1)}</td><td>${pokazLiczbe(opady, "mm", 1)}</td></tr>`;
+    }).join("");
+    return `<div class="prognoza-scroll"><table class="prognoza-obiektu"><thead><tr><th scope="col">Dzień</th><th scope="col">Min.</th><th scope="col">Maks.</th><th scope="col">Opady</th></tr></thead><tbody>${wiersze}</tbody></table></div>`;
+}
+
+function pokazPogodeObiektu(obiekt, wynik) {
+    const aktualna = wynik.current || {};
+    const slonce = ocenaSlonca(aktualna.shortwave_radiation, aktualna.is_day);
+    const wiatr = ocenaWiatru(aktualna.wind_speed_10m);
+    wynikPogodyObiektu.innerHTML = `<article class="karta-obiektu">
+        <div class="pogoda-naglowek">
+            <div><h3>${bezpiecznyTekst(obiekt.nazwa)}</h3><p class="warunki-obiektu">${bezpiecznyTekst(obiekt.miejsce)}</p></div>
+            ${ilustracjaPogody(aktualna.weather_code, aktualna.is_day)}
+        </div>
+        <p class="szczegoly-obiektu">${bezpiecznyTekst(obiekt.etykieta)} · ${bezpiecznyTekst(obiekt.moc)}</p>
+        <h4>Aktualna pogoda w okolicy</h4>
+        <p class="opis-pogody-obiektu">${opisPogody(aktualna.weather_code)} · ${pokazLiczbe(aktualna.temperature_2m, "°C", 1)}</p>
+        <div class="parametr"><div class="parametr-naglowek"><strong>Słońce</strong><span>${pokazLiczbe(aktualna.shortwave_radiation, "W/m²", 1)}</span></div><span class="ocena ${slonce.klasa}">${slonce.tekst}</span></div>
+        <div class="parametr parametr-wiatrowy">
+            <div class="wiatr-opis"><div class="parametr-naglowek"><strong>Wiatr na 10 m</strong><span>${pokazLiczbe(aktualna.wind_speed_10m, "m/s", 1)}</span></div><span class="ocena ${wiatr.klasa}">${wiatr.tekst}</span></div>
+            ${ilustracjaWiatraka(aktualna.wind_speed_10m)}
+        </div>
+        <p class="karta-czas">Dane z: ${czasDanych(aktualna.time)} · lokalizacja przybliżona</p>
+        <h4 class="tytul-prognozy">Prognoza na 3 dni</h4>
+        ${prognozaObiektu(wynik.daily)}
+    </article>`;
+}
+
+async function pobierzPogodeObiektu(obiekt) {
+    if (kontrolerObiektu) kontrolerObiektu.abort();
+    const numer = ++numerPobraniaObiektu;
+    const kontroler = new AbortController();
+    kontrolerObiektu = kontroler;
+    const limit = window.setTimeout(function () { kontroler.abort(); }, 15000);
+    wynikPogodyObiektu.innerHTML = "";
+    statusPogodyObiektu.textContent = "Ładowanie danych pogodowych…";
+    const parametry = new URLSearchParams({
+        latitude: obiekt.lat,
+        longitude: obiekt.lon,
+        current: "temperature_2m,wind_speed_10m,shortwave_radiation,is_day,weather_code",
+        daily: "temperature_2m_max,temperature_2m_min,precipitation_sum",
+        forecast_days: "3",
+        wind_speed_unit: "ms",
+        timezone: "Europe/Warsaw"
+    });
+    try {
+        const odpowiedz = await fetch(`https://api.open-meteo.com/v1/forecast?${parametry}`, {signal: kontroler.signal});
+        if (!odpowiedz.ok) throw new Error("Błąd odpowiedzi");
+        const wynik = await odpowiedz.json();
+        if (!wynik || !wynik.current) throw new Error("Brak danych");
+        if (numer !== numerPobraniaObiektu) return;
+        pokazPogodeObiektu(obiekt, wynik);
+        statusPogodyObiektu.textContent = "";
+    } catch (blad) {
+        if (numer !== numerPobraniaObiektu) return;
+        statusPogodyObiektu.textContent = "Nie udało się pobrać pogody. Sprawdź połączenie i wybierz obiekt ponownie.";
+    } finally {
+        window.clearTimeout(limit);
+        if (numer === numerPobraniaObiektu) kontrolerObiektu = null;
+    }
+}
+
+async function wczytajObiekty() {
+    try {
+        obiekty = await pobierzObiekty();
+        przygotujListeObiektow();
+        aktualizujMape();
+        wybierzObiekt(obiekty[0]);
+    } catch (blad) {
+        statusListyObiektow.textContent = "Nie udało się wczytać obiektów. Odśwież stronę i spróbuj ponownie.";
+        statusPogodyObiektu.textContent = "Pogoda dla obiektu jest niedostępna.";
+        if (mapa) statusMapy.textContent = "Nie udało się wczytać obiektów na mapie.";
+    }
+}
+
+wczytajObiekty();
+window.setInterval(function () {
+    if (wybranyObiekt) pobierzPogodeObiektu(wybranyObiekt);
+}, 15 * 60 * 1000);
 
 wyborMiasta.addEventListener("change", pokazPogode);
 przyciskOdswiez.addEventListener("click", pobierzPogode);

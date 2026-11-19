@@ -7,7 +7,7 @@
     <meta name="description" content="Mapa wybranych dużych instalacji OZE w Polsce oraz aktualna pogoda dla miast wojewódzkich.">
     <meta name="keywords" content="OZE, energia słoneczna, energia wiatrowa, energia wodna, geotermia, biomasa, biogaz">
     <title>Mapa i pogoda | EkoEnergia</title>
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=15">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -79,6 +79,28 @@
             <noscript><p>Włącz JavaScript, aby zobaczyć interaktywną mapę.</p></noscript>
         </section>
 
+        <section class="panel-obiektow" aria-labelledby="obiekty-tytul">
+            <div class="sekcja-naglowek">
+                <div>
+                    <p class="etykieta">POZNAJ LOKALIZACJE</p>
+                    <h2 id="obiekty-tytul">Pogoda przy obiektach</h2>
+                    <p>Wybierz obiekt i sprawdź warunki w jego okolicy.</p>
+                </div>
+            </div>
+            <div class="uklad-obiektow">
+                <div class="wybor-obiektow">
+                    <h3>Wybierz obiekt</h3>
+                    <p class="stan-listy" id="status-listy-obiektow" role="status" aria-live="polite">Ładowanie obiektów…</p>
+                    <ul id="lista-obiektow" class="lista-instalacji"></ul>
+                </div>
+                <div class="podglad-obiektu" id="pogoda-obiektu">
+                    <p class="stan-obiektu" id="status-pogody-obiektu" role="status" aria-live="polite">Wybierz obiekt z listy.</p>
+                    <div id="wynik-pogody-obiektu"></div>
+                </div>
+            </div>
+            <noscript><p>Włącz JavaScript, aby wybrać obiekt i pobrać pogodę.</p></noscript>
+        </section>
+
         <section class="panel-pogody" aria-labelledby="pogoda-tytul">
             <div class="sekcja-naglowek">
                 <div>
@@ -135,7 +157,7 @@
         });
     </script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="oze-wspolne.js?v=2"></script>
-    <script src="mapa-pogoda.js?v=4"></script>
+    <script src="oze-wspolne.js?v=3"></script>
+    <script src="mapa-pogoda.js?v=5"></script>
 </body>
 </html>

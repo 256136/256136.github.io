@@ -1024,3 +1024,182 @@ footer {
         height: 280px;
     }
 }
+
+.panel-obiektow {
+    min-width: 0;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid #d0e0da;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(35, 80, 65, 0.05);
+}
+
+.uklad-obiektow {
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+}
+
+.wybor-obiektow {
+    flex: 0 1 36%;
+    min-width: 0;
+}
+
+.wybor-obiektow h3 {
+    margin: 0 0 4px;
+}
+
+.stan-listy,
+.stan-obiektu {
+    margin: 0 0 10px;
+    color: #526963;
+    font-size: 0.9rem;
+}
+
+.stan-obiektu:empty {
+    display: none;
+}
+
+.lista-instalacji {
+    max-height: 455px;
+    overflow: auto;
+    padding: 0;
+    border: 1px solid #d7e6df;
+    border-radius: 8px;
+    background: #f8fbf9;
+    list-style: none;
+}
+
+.lista-instalacji li + li {
+    border-top: 1px solid #e1ece6;
+}
+
+.wybor-obiektu {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-left: 4px solid transparent;
+    background: transparent;
+    color: #253b3a;
+    font: inherit;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wybor-obiektu strong,
+.wybor-obiektu span {
+    display: block;
+}
+
+.wybor-obiektu strong {
+    font-size: 0.95rem;
+}
+
+.wybor-obiektu span {
+    margin-top: 4px;
+    color: #5b706b;
+    font-size: 0.8rem;
+}
+
+.wybor-obiektu:hover {
+    background: #edf6f0;
+}
+
+.wybor-obiektu[aria-pressed="true"] {
+    border-left-color: #2e7d6b;
+    background: #dceee3;
+    color: #164d3f;
+}
+
+.wybor-obiektu:focus-visible {
+    outline: 3px solid #2e7d6b;
+    outline-offset: -3px;
+}
+
+.podglad-obiektu {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: clamp(16px, 2.3vw, 24px);
+    border: 1px solid #d7e7df;
+    border-radius: 8px;
+    background: #f7fbf9;
+}
+
+.karta-obiektu h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.karta-obiektu h4 {
+    margin: 18px 0 6px;
+    font-size: 1rem;
+}
+
+.karta-obiektu .pogoda-naglowek {
+    margin-bottom: 8px;
+}
+
+.warunki-obiektu,
+.szczegoly-obiektu,
+.opis-pogody-obiektu {
+    margin: 3px 0 0;
+    color: #526963;
+    font-size: 0.9rem;
+}
+
+.szczegoly-obiektu {
+    margin-bottom: 14px;
+}
+
+.karta-obiektu .parametr {
+    padding: 10px 0;
+}
+
+.karta-obiektu .tytul-prognozy {
+    margin-top: 22px;
+}
+
+.prognoza-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.prognoza-obiektu {
+    width: 100%;
+    min-width: 410px;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    text-align: left;
+}
+
+.prognoza-obiektu th,
+.prognoza-obiektu td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #d8e6df;
+}
+
+.prognoza-obiektu thead th {
+    background: #eaf4ee;
+}
+
+.prognoza-obiektu tbody th {
+    font-weight: 400;
+}
+
+@media (max-width: 768px) {
+    .uklad-obiektow {
+        flex-direction: column;
+    }
+
+    .wybor-obiektow,
+    .podglad-obiektu {
+        flex: none;
+        width: 100%;
+    }
+
+    .lista-instalacji {
+        max-height: 245px;
+    }
+}

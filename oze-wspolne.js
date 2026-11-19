@@ -1,16 +1,13 @@
-const obiekty = [
-    {nazwa: "Kleczew Solar & Wind", rodzaj: "slonce", inneRodzaje: ["wiatr"], etykieta: "Energia słoneczna i wiatrowa", miejsce: "okolice Kleczewa, woj. wielkopolskie", moc: "250 MW fotowoltaiki i 19,2 MW wiatru", opis: "Duża instalacja hybrydowa na terenach pokopalnianych.", lat: 52.414, lon: 18.160},
-    {nazwa: "Farma fotowoltaiczna Zwartowo", rodzaj: "slonce", etykieta: "Energia słoneczna", miejsce: "Zwartowo, woj. pomorskie", moc: "204 MW", opis: "Jedna z największych farm fotowoltaicznych w Polsce.", lat: 54.698, lon: 17.818},
-    {nazwa: "Baltic Power", rodzaj: "wiatr", etykieta: "Energia wiatrowa na morzu", miejsce: "Bałtyk, na wysokości Łeby i Choczewa", moc: "około 1 200 MW docelowo", opis: "Pierwsza energia trafiła do sieci w 2026 r.; moc podano dla całej farmy po pełnym uruchomieniu.", lat: 55.050, lon: 17.650},
-    {nazwa: "Farma wiatrowa Potęgowo", rodzaj: "wiatr", etykieta: "Energia wiatrowa na lądzie", miejsce: "okolice Potęgowa, woj. pomorskie", moc: "219,5 MW", opis: "Jeden z największych lądowych zespołów farm wiatrowych w Polsce.", lat: 54.476, lon: 17.481},
-    {nazwa: "Elektrownia wodna Włocławek", rodzaj: "woda", etykieta: "Energia wodna", miejsce: "Włocławek, woj. kujawsko-pomorskie", moc: "około 160 MW", opis: "Największa przepływowa elektrownia wodna w Polsce, wykorzystująca wody Wisły.", lat: 52.620, lon: 19.122},
-    {nazwa: "Elektrownia wodna Solina", rodzaj: "woda", etykieta: "Energia wodna i magazynowanie", miejsce: "Solina, woj. podkarpackie", moc: "około 199 MW", opis: "Elektrownia szczytowo-pompowa z naturalnym dopływem. Część energii pochodzi z wody wcześniej przepompowanej do zbiornika.", lat: 49.398, lon: 22.451},
-    {nazwa: "Elektrownia Żarnowiec", rodzaj: "woda", etykieta: "Magazynowanie energii", miejsce: "Czymanowo, woj. pomorskie", moc: "716 MW", opis: "Elektrownia szczytowo-pompowa jest magazynem energii: zużywa prąd do pompowania wody, a później oddaje jego część do sieci.", lat: 54.778, lon: 18.095},
-    {nazwa: "Zielony Blok w Połańcu", rodzaj: "biomasa", etykieta: "Energia z biomasy", miejsce: "Zawada koło Połańca, woj. świętokrzyskie", moc: "225 MW", opis: "Blok energetyczny opalany biomasą, znajdujący się w kompleksie Elektrowni Połaniec.", lat: 50.433, lon: 21.281},
-    {nazwa: "Biogazownia Murowana Goślina", rodzaj: "biogaz", etykieta: "Energia z biogazu", miejsce: "Murowana Goślina, woj. wielkopolskie", moc: "2,996 MW", opis: "Jedna z dużych instalacji biogazowych; lokalizacja punktu jest przybliżona do miejscowości.", lat: 52.575, lon: 17.009},
-    {nazwa: "Biogazownia Konopnica", rodzaj: "biogaz", etykieta: "Energia z biogazu", miejsce: "Konopnica koło Rawy Mazowieckiej, woj. łódzkie", moc: "1,998 MW elektrycznej", opis: "Biogazownia rolnicza wytwarzająca energię elektryczną i ciepło.", lat: 51.787, lon: 20.291},
-    {nazwa: "Geotermia Podhalańska", rodzaj: "geotermia", etykieta: "Ciepło geotermalne", miejsce: "Bańska Niżna, woj. małopolskie", moc: "ciepłownia geotermalna", opis: "Wykorzystuje ciepło wód podziemnych do ogrzewania. To ciepłownia, a nie elektrownia produkująca prąd.", lat: 49.431, lon: 19.995}
-];
+async function pobierzObiekty() {
+    const odpowiedz = await fetch("obiekty.json");
+    if (!odpowiedz.ok) throw new Error("Nie udało się wczytać obiektów");
+    const dane = await odpowiedz.json();
+    if (!Array.isArray(dane) || dane.length === 0 || dane.some(function (obiekt) {
+        return !obiekt || typeof obiekt.id !== "number" || typeof obiekt.nazwa !== "string" ||
+            typeof obiekt.rodzaj !== "string" || !Number.isFinite(obiekt.lat) || !Number.isFinite(obiekt.lon);
+    })) throw new Error("Nieprawidłowe dane obiektów");
+    return dane;
+}
 
 const miasta = [
     {nazwa: "Warszawa", lat: 52.2297, lon: 21.0122},
