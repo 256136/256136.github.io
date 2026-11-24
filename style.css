@@ -1245,11 +1245,8 @@ footer {
 .wykres-karta .nadtytul-wykresu { margin: 0; font-weight: 700; font-size: .78rem; color: #406858; letter-spacing: .08em; }
 .plot-staly, .plot-mocy { width: 100%; min-width: 0; position: relative; }
 .plot-staly { height: 185px; }
-.wzor { display: flex; flex-direction: column; margin: 16px 0; padding: 12px 14px; border-left: 3px solid #54826f; background: #e6f1eb; }
-.wzor strong { font-size: 1.12rem; color: #215b4e; }
-.wzor span, .wykres-karta .uwaga-wykresu, .stan-wykresu { font-size: .9rem; color: #4c635a; }
+.stan-wykresu { font-size: .9rem; color: #4c635a; }
 .stan-wykresu:empty { display: none; }
-.wykres-karta .uwaga-wykresu { margin: 13px 0 0; }
 .dane-wykresu { border-top: 1px solid #d4e3db; margin-top: 10px; }
 .dane-wykresu summary { padding: 9px 0; color: #215b4e; font-weight: 700; cursor: pointer; }
 .dane-wykresu table { width: 100%; border-collapse: collapse; font-size: .91rem; }
@@ -1260,4 +1257,43 @@ footer {
 @media (max-width: 550px) {
     .pary-wykresow { flex-flow: column nowrap; align-items: stretch; }
     .wykres-karta, .wykres-karta + .wykres-karta { flex: 0 1 auto; width: 100%; }
+}
+
+.pv-lab { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin-bottom: 14px; }
+.pv-lab h3 { margin: 0 0 12px; font-size: 1.19rem; }
+.pv-lab h4 { margin: 18px 0 2px; font-size: 1.05rem; }
+.pv-ustawienia { flex: 1 1 210px; min-width: 0; background: #edf5ef; border: 1px solid #cbded2; border-radius: 10px; padding: 18px; }
+.pv-ustawienia label, .pv-godzina label { display: block; font-weight: 700; font-size: .92rem; }
+.pv-ustawienia label { margin-top: 12px; }
+.pv-ustawienia input, .pv-ustawienia select { width: 100%; min-height: 44px; padding: 8px; margin-top: 3px; border-radius: 5px; border: 1px solid #93afa2; background-color: #fff; color: #243b33; font: inherit; }
+.pv-ustawienia input[aria-invalid="true"] { border-color: #9e3a24; }
+.pv-ustawienia small { color: #466354; }
+.pv-panel { flex: 2.4 1 420px; min-width: 0; padding: 14px 0 0; }
+.pv-blad { color: #8a3724; }
+.pv-blad:empty { display: none; }
+.pv-miary { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-miary div { flex: 1 1 110px; min-width: 0; padding: 9px 11px; border: 1px solid #d8e7de; border-radius: 6px; background: #f6faf7; }
+.pv-miary span { display: block; font-size: .88rem; color: #415c50; }
+.pv-miary strong { display: block; color: #1e5844; font-size: clamp(1.1rem, 2vw, 1.55rem); }
+.pv-porownanie, .pv-opis { margin: 8px 0; color: #425d50; font-size: .94rem; }
+.pv-plot { position: relative; width: 100%; height: clamp(165px, 22vw, 215px); }
+.pv-legenda { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 4px 0 13px; color: #3c5549; font-size: .88rem; }
+.pv-legenda span { display: inline-flex; align-items: center; gap: 5px; }
+.pv-legenda i { display: inline-block; width: 11px; height: 9px; border-radius: 2px; }
+.pv-direct { background: #518577; } .pv-mag { background: #465e8c; } .pv-grid { background: #c78a68; }
+.pv-legenda .pv-line { height: 3px; width: 14px; background: #a97007; }
+.pv-godzina { padding: 12px 14px; background: #f0f4fa; border-left: 3px solid #536b94; border-radius: 0 7px 7px 0; }
+.pv-godzina div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
+.pv-godzina output { font-weight: 700; color: #324964; font-variant-numeric: tabular-nums; }
+.pv-godzina input { display: block; width: 100%; height: 34px; accent-color: #465e8c; }
+.pv-godzina p { margin: 3px 0 0; font-size: .94rem; }
+.pv-lab :is(input,select):focus-visible { outline: 2px solid #317b60; outline-offset: 2px; }
+.pv-zalozenia { margin: 0 0 14px; }
+.pv-zalozenia p { margin: 2px 0 8px; }
+.pv-obiekty .wykres-karta { background: #fff; }
+#tabela-stala .plot-staly, #tabela-stala table { max-width: 540px; }
+@media (max-width: 700px) {
+    .pv-lab { flex-direction: column; align-items: stretch; }
+    .pv-ustawienia, .pv-panel { flex: none; width: 100%; }
+    .pv-panel { padding-top: 2px; }
 }

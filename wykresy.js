@@ -45,12 +45,17 @@ function rysujSlupki(canvas, etykiety, liczby, jednostka, os, kolory, wybierz) {
 
 function pokazWykresEnergii() {
     const canvas = document.querySelector("#wykres-energii");
-    if (typeof Chart !== "undefined") {
-        rysujSlupki(canvas, ["1 godz.", "3 godz.", "6 godz."], [2, 6, 12], "MWh", "Energia [MWh]", "#387964");
-    } else {
+    const przyklad = document.querySelector("#tabela-stala");
+    if (typeof Chart === "undefined") {
         canvas.parentElement.hidden = true;
-        document.querySelector("#tabela-stala").open = true;
+        return;
     }
+    let wykres;
+    function pokazPrzyklad() {
+        if (przyklad.open && !wykres) wykres = rysujSlupki(canvas, ["1 godz.", "3 godz.", "6 godz."], [2, 6, 12], "MWh", "Energia [MWh]", "#387964");
+    }
+    przyklad.addEventListener("toggle", pokazPrzyklad);
+    pokazPrzyklad();
 }
 
 function pokazWykresMocy(obiekty, pokazObiekt) {
@@ -91,3 +96,121 @@ function pokazWykresMocy(obiekty, pokazObiekt) {
 }
 
 pokazWykresEnergii();
+
+function symulujDobePV(moc, popyt, pojemnosc, dzien, profil) {
+    const zima = dzien === "zima";
+    const wschod = zima ? 8 : 5, zachod = zima ? 16 : 21;
+    const garb = (h, s, szer) => Math.exp(-0.5 * ((h - s) / szer) ** 2);
+    const wagi = Array.from({length: 24}, (_, h) => {
+        if (profil === "rowno") return 1;
+        if (profil === "dzien") return 0.4 + 1.8 * garb(h, 12.5, 3.1) + 0.6 * garb(h, 19, 1.7);
+        return 0.35 + 1.3 * garb(h, 7, 1.3) + 2.3 * garb(h, 20, 1.8);
+    });
+    const sumaWag = wagi.reduce((a, b) => a + b, 0);
+    const sprawnosc = 0.95, limit = 3;
+    let stan = 0;
+    return wagi.map((waga, h) => {
+        const t = h + 0.5;
+        const slonce = t <= wschod || t >= zachod ? 0 : Math.sin(Math.PI * (t - wschod) / (zachod - wschod)) ** 1.6;
+        const pogoda = dzien === "chmury" ? 0.82 - 0.68 * garb(t, 12.5, 2.6) : zima ? 0.39 : 0.82;
+        const pv = moc * slonce * pogoda, zuzycie = popyt * waga / sumaWag;
+        const wprost = Math.min(pv, zuzycie), nadwyzka = pv - wprost, brak = zuzycie - wprost;
+        const laduj = Math.min(nadwyzka, limit, Math.max(0, pojemnosc - stan) / sprawnosc);
+        const rozladuj = Math.min(brak, limit, stan * sprawnosc);
+        stan = Math.max(0, Math.min(pojemnosc, stan + laduj * sprawnosc - rozladuj / sprawnosc));
+        return {pv, zuzycie, wprost, laduj, rozladuj, zakup: brak - rozladuj, oddanie: nadwyzka - laduj, stan};
+    });
+}
+
+function uruchomSymulatorPV() {
+    const el = id => document.getElementById("pv-" + id);
+    const pola = [["moc", "Moc paneli", 100], ["zuzycie", "Zużycie na dobę", 500], ["pojemnosc", "Pojemność magazynu", 200]];
+    const liczba = n => n.toLocaleString("pl-PL", {maximumFractionDigits: 2});
+    const energia = n => liczba(n) + " kWh";
+    const godzina = h => String(h).padStart(2, "0") + ":00";
+    let dane = [], wykres;
+
+    function pokazGodzine() {
+        if (!dane.length) return;
+        const h = Number(el("godz").value), r = dane[h];
+        const przedzial = godzina(h) + "–" + godzina(h + 1);
+        el("przedzial").textContent = przedzial;
+        el("godz").setAttribute("aria-valuetext", przedzial);
+        const zrodla = [[r.wprost, "z paneli"], [r.rozladuj, "z magazynu"], [r.zakup, "z sieci"]]
+            .filter(([v]) => v > 0).map(([v, opis]) => energia(v) + " " + opis);
+        const bilans = zrodla.length ? "Dom pobiera " + zrodla.join(", ") + "." : "Dom nie pobiera energii.";
+        const nadwyzki = [];
+        if (r.laduj > 0.000001) nadwyzki.push(energia(r.laduj) + " na ładowanie");
+        if (r.oddanie > 0.000001) nadwyzki.push(energia(r.oddanie) + " do sieci");
+        el("odczyt").textContent = "Produkcja: " + energia(r.pv) + ". " + bilans + (nadwyzki.length ? " Nadwyżka: " + nadwyzki.join(", ") + "." : "") + " Stan magazynu na koniec godziny: " + energia(r.stan) + ".";
+    }
+
+    function rysuj() {
+        const canvas = el("wykres");
+        if (typeof Chart === "undefined") { canvas.parentElement.hidden = true; return; }
+        const serie = [
+            ["Prosto z paneli", "wprost", "#518577"], ["Z magazynu", "rozladuj", "#465e8c"],
+            ["Z sieci", "zakup", "#c78a68"], ["Produkcja PV", "pv", "#a97007"]
+        ];
+        if (!wykres) {
+            wykres = new Chart(canvas, {
+                type: "bar",
+                data: {labels: dane.map((_, h) => godzina(h)), datasets: serie.map(([label, klucz, kolor], i) => ({
+                    label, type: i === 3 ? "line" : "bar", order: i === 3 ? 0 : 1, stack: i === 3 ? "pv" : "dom",
+                    data: dane.map(d => d[klucz]), backgroundColor: kolor, borderColor: kolor,
+                    borderWidth: i === 3 ? 2.5 : 0, pointRadius: 0, pointHoverRadius: 3
+                }))},
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false, locale: "pl-PL",
+                    interaction: {mode: "index", intersect: false},
+                    plugins: {legend: {display: false}, tooltip: {callbacks: {label: ctx => ctx.dataset.label + ": " + energia(ctx.parsed.y)}}},
+                    scales: {
+                        x: {stacked: true, grid: {display: false}, ticks: {maxTicksLimit: 6, maxRotation: 0}},
+                        y: {stacked: true, beginAtZero: true, suggestedMax: 1, grid: {color: "#e1eae5"}, ticks: {maxTicksLimit: 5}, title: {display: true, text: "Energia [kWh]"}}
+                    },
+                    onClick(event, punkty) {
+                        if (!punkty.length) return;
+                        el("godz").value = String(punkty[0].index);
+                        pokazGodzine();
+                    }
+                }
+            });
+        } else {
+            serie.forEach((s, i) => { wykres.data.datasets[i].data = dane.map(d => d[s[1]]); });
+            wykres.update("none");
+        }
+    }
+
+    function przelicz() {
+        const bledy = [];
+        const wartosci = pola.map(([id, nazwa, maks]) => {
+            const pole = el(id), tekst = pole.value.trim().replace(",", ".");
+            const n = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(tekst) ? Number(tekst) : NaN;
+            const blad = !Number.isFinite(n) || n > maks;
+            pole.setAttribute("aria-invalid", String(blad));
+            if (blad) bledy.push(nazwa + ": wpisz liczbę od 0 do " + maks + ".");
+            return n;
+        });
+        el("blad").textContent = bledy.join(" ");
+        el("wyniki").hidden = bledy.length > 0;
+        if (bledy.length) { dane = []; return; }
+        const [moc, zuzycie, pojemnosc] = wartosci;
+        dane = symulujDobePV(moc, zuzycie, pojemnosc, el("dzien").value, el("profil").value);
+        const suma = klucz => dane.reduce((s, r) => s + r[klucz], 0);
+        const zakup = suma("zakup"), zMagazynu = suma("rozladuj");
+        el("udzial").textContent = zuzycie ? Math.round(100 * (zuzycie - zakup) / zuzycie) + "%" : "—";
+        el("import").textContent = energia(zakup);
+        el("eksport").textContent = energia(suma("oddanie"));
+        el("porownanie").textContent = pojemnosc === 0 ? "Magazyn odłączony. Nadwyżka z paneli trafia bezpośrednio do sieci."
+            : zMagazynu < 0.000001 ? "W tym wariancie magazyn nie zmniejsza poboru z sieci w ciągu tej doby."
+            : "Bez magazynu dom pobrałby z sieci " + energia(zakup + zMagazynu) + ". Magazyn zmniejsza ten pobór o " + energia(zMagazynu) + ".";
+        pokazGodzine();
+        rysuj();
+    }
+    pola.forEach(([id]) => el(id).addEventListener("input", przelicz));
+    ["dzien", "profil"].forEach(id => el(id).addEventListener("change", przelicz));
+    el("godz").addEventListener("input", pokazGodzine);
+    przelicz();
+}
+
+uruchomSymulatorPV();
