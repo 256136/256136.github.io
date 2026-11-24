@@ -4,6 +4,10 @@ const statusMapy = document.querySelector("#status-mapy");
 let obiekty = [];
 let mapa;
 let warstwaObiektow;
+const znaczniki = new Map();
+const powrotMapy = document.querySelector("#widok-polski");
+const pokazNaMapie = document.querySelector("#pokaz-na-mapie");
+
 
 function pasujaceObiekty() {
     return obiekty.filter(function (obiekt) {
@@ -15,6 +19,7 @@ function aktualizujMape() {
     const widoczne = pasujaceObiekty();
     if (!mapa || !warstwaObiektow) return;
     warstwaObiektow.clearLayers();
+    znaczniki.clear();
     widoczne.forEach(function (obiekt) {
         const ikona = L.divIcon({
             className: "ikona-mapy",
@@ -23,10 +28,11 @@ function aktualizujMape() {
             iconAnchor: [4, 27],
             popupAnchor: [11, -24]
         });
-        L.marker([obiekt.lat, obiekt.lon], {icon: ikona, title: obiekt.nazwa, alt: obiekt.nazwa, keyboard: true})
+        const znacznik = L.marker([obiekt.lat, obiekt.lon], {icon: ikona, title: obiekt.nazwa, alt: obiekt.nazwa, keyboard: true})
             .bindPopup(`<strong>${bezpiecznyTekst(obiekt.nazwa)}</strong><p>${bezpiecznyTekst(obiekt.etykieta)}<br>${bezpiecznyTekst(obiekt.miejsce)}</p><p><b>Moc / rodzaj:</b> ${bezpiecznyTekst(obiekt.moc)}</p><p>${bezpiecznyTekst(obiekt.opis)}</p><a href="#pogoda-obiektu">Pogoda w okolicy</a>`)
             .on("click", function () { wybierzObiekt(obiekt); })
             .addTo(warstwaObiektow);
+        znaczniki.set(obiekt.id, znacznik);
     });
     const liczba = widoczne.length;
     const forma = liczba === 1 ? "obiekt" : (liczba % 10 >= 2 && liczba % 10 <= 4 && (liczba % 100 < 12 || liczba % 100 > 14) ? "obiekty" : "obiektów");
@@ -46,7 +52,50 @@ try {
     statusMapy.textContent = "Nie udało się wczytać mapy. Sprawdź połączenie z internetem i odśwież stronę.";
     document.querySelector("#mapa").hidden = true;
 }
-filtrEnergii.addEventListener("change", aktualizujMape);
+function widokGrupy(grupa) {
+    if (!mapa || !grupa.length) return;
+    mapa.closePopup();
+    mapa.fitBounds(grupa.map(o => [o.lat, o.lon]), {padding: [28, 30], maxZoom: grupa.length === 1 ? 9 : 7, animate: false});
+}
+
+function pokazLokalizacje(obiekt) {
+    if (!mapa) return;
+    mapa.closePopup();
+    mapa.setView([obiekt.lat, obiekt.lon], 10, {animate: false});
+    const znacznik = znaczniki.get(obiekt.id);
+    if (znacznik) znacznik.openPopup();
+}
+
+function przejdzDoMapy(obiekt) {
+    if (!mapa) return;
+    if (!znaczniki.has(obiekt.id)) {
+        filtrEnergii.value = "wszystkie";
+        aktualizujMape();
+        przygotujListeObiektow();
+    }
+    wybierzObiekt(obiekt);
+    document.querySelector("#mapa-tytul").focus({preventScroll: true});
+    document.querySelector("#mapa-tytul").scrollIntoView({block: "start"});
+}
+
+function zmienFiltr() {
+    const grupa = pasujaceObiekty();
+    aktualizujMape();
+    przygotujListeObiektow();
+    widokGrupy(grupa);
+    if (grupa.length && !grupa.includes(wybranyObiekt)) wybierzObiekt(grupa[0], false);
+    else zaznaczNaLiscie();
+}
+
+filtrEnergii.addEventListener("change", zmienFiltr);
+powrotMapy.addEventListener("click", function () {
+    filtrEnergii.value = "wszystkie";
+    zmienFiltr();
+});
+pokazNaMapie.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (wybranyObiekt) przejdzDoMapy(wybranyObiekt);
+});
 
 const wyborMiasta = document.querySelector("#wybor-miasta");
 const kontenerMiast = document.querySelector("#miasta");
@@ -142,7 +191,8 @@ function formatujDzien(dataISO) {
 
 function przygotujListeObiektow() {
     listaObiektow.textContent = "";
-    obiekty.forEach(function (obiekt) {
+    const grupa = pasujaceObiekty();
+    grupa.forEach(function (obiekt) {
         const pozycja = document.createElement("li");
         const przycisk = document.createElement("button");
         const nazwa = document.createElement("strong");
@@ -159,14 +209,19 @@ function przygotujListeObiektow() {
         pozycja.appendChild(przycisk);
         listaObiektow.appendChild(pozycja);
     });
-    statusListyObiektow.textContent = `Dostępne obiekty: ${obiekty.length}.`;
+    statusListyObiektow.textContent = `Dostępne obiekty: ${grupa.length}.`;
 }
 
-function wybierzObiekt(obiekt) {
-    wybranyObiekt = obiekt;
+function zaznaczNaLiscie() {
     listaObiektow.querySelectorAll("button").forEach(function (przycisk) {
-        przycisk.setAttribute("aria-pressed", String(przycisk.dataset.id === String(obiekt.id)));
+        przycisk.setAttribute("aria-pressed", String(przycisk.dataset.id === String(wybranyObiekt?.id)));
     });
+}
+
+function wybierzObiekt(obiekt, przybliz = true) {
+    wybranyObiekt = obiekt;
+    zaznaczNaLiscie();
+    if (przybliz) pokazLokalizacje(obiekt);
     pobierzPogodeObiektu(obiekt);
 }
 
@@ -241,14 +296,27 @@ async function pobierzPogodeObiektu(obiekt) {
 async function wczytajObiekty() {
     try {
         obiekty = await pobierzObiekty();
+        filtrEnergii.disabled = false;
         przygotujListeObiektow();
         aktualizujMape();
-        wybierzObiekt(obiekty[0]);
+        widokGrupy(obiekty);
+        powrotMapy.hidden = !mapa;
+        pokazNaMapie.hidden = !mapa;
+        wybierzObiekt(obiekty[0], false);
     } catch (blad) {
         statusListyObiektow.textContent = "Nie udało się wczytać obiektów. Odśwież stronę i spróbuj ponownie.";
         statusPogodyObiektu.textContent = "Pogoda dla obiektu jest niedostępna.";
         if (mapa) statusMapy.textContent = "Nie udało się wczytać obiektów na mapie.";
+        document.querySelector("#status-wykresu").textContent = "Nie udało się wczytać danych do porównania mocy.";
+        return;
     }
+    pokazWykresMocy(obiekty, function (obiekt) {
+        if (mapa) { przejdzDoMapy(obiekt); return; }
+        filtrEnergii.value = "wszystkie";
+        przygotujListeObiektow();
+        wybierzObiekt(obiekt, false);
+        document.querySelector("#pogoda-obiektu").scrollIntoView({block: "start"});
+    });
 }
 
 wczytajObiekty();

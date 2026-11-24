@@ -7,8 +7,8 @@
     <meta name="description" content="Mapa wybranych dużych instalacji OZE w Polsce oraz aktualna pogoda dla miast wojewódzkich.">
     <meta name="keywords" content="OZE, energia słoneczna, energia wiatrowa, energia wodna, geotermia, biomasa, biogaz">
     <title>Mapa i pogoda | EkoEnergia</title>
-    <link rel="stylesheet" href="style.css?v=15">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="biblioteki/leaflet.css">
 </head>
 <body>
     <header>
@@ -47,19 +47,20 @@
         <div class="banner">
             <p class="etykieta">OZE W POLSCE</p>
             <h1>Mapa i pogoda</h1>
-            <p>Poznaj wybrane duże instalacje odnawialnych źródeł energii i sprawdź bieżące warunki w polskich miastach.</p>
+            <p>Sprawdź, gdzie pracują polskie instalacje OZE, porównaj ich moc i zobacz, jaka jest dziś pogoda.
+            </p><div class="skroty-mapy" aria-label="Skróty do sekcji"><a href="#mapa-tytul">Mapa instalacji</a><a href="#wykresy">Porównanie mocy</a><a href="#pogoda-tytul">Pogoda w miastach</a></div>
         </div>
 
         <section class="panel-mapy" aria-labelledby="mapa-tytul">
             <div class="sekcja-naglowek">
                 <div>
                     <p class="etykieta">OD MORZA PO GÓRY</p>
-                    <h2 id="mapa-tytul">Energia na mapie Polski</h2>
-                    <p>Wybierz rodzaj energii i kliknij punkt, aby poznać obiekt.</p>
+                    <h2 id="mapa-tytul" tabindex="-1">Energia na mapie Polski</h2>
+                    <p>Kliknij znacznik lub wybierz obiekt z listy poniżej, aby przybliżyć jego lokalizację.</p>
                 </div>
                 <div class="wybor-filtra">
                     <label for="filtr-energii">Rodzaj energii</label>
-                    <select id="filtr-energii">
+                    <select id="filtr-energii" disabled>
                         <option value="wszystkie">Wszystkie obiekty</option>
                         <option value="slonce">Słoneczna</option>
                         <option value="wiatr">Wiatrowa</option>
@@ -71,7 +72,7 @@
                 </div>
             </div>
             <div id="mapa" class="mapa" aria-label="Interaktywna mapa wybranych instalacji energetycznych w Polsce"></div>
-            <p class="informacja-mapy" id="status-mapy" role="status">Ładowanie mapy…</p>
+            <div class="pod-mapa"><p class="informacja-mapy" id="status-mapy" role="status">Ładowanie mapy…</p><button type="button" id="widok-polski" class="tekstowy" hidden>Wróć do widoku Polski</button></div>
             <div class="legenda-mapy" aria-label="Legenda mapy">
                 <span><i class="kropka slonce"></i>Słońce</span><span><i class="kropka wiatr"></i>Wiatr</span><span><i class="kropka woda"></i>Woda</span><span><i class="kropka biomasa"></i>Biomasa</span><span><i class="kropka biogaz"></i>Biogaz</span><span><i class="kropka geotermia"></i>Geotermia</span>
             </div>
@@ -92,6 +93,7 @@
                     <h3>Wybierz obiekt</h3>
                     <p class="stan-listy" id="status-listy-obiektow" role="status" aria-live="polite">Ładowanie obiektów…</p>
                     <ul id="lista-obiektow" class="lista-instalacji"></ul>
+                    <a id="pokaz-na-mapie" class="tekstowy" href="#mapa-tytul" hidden>Pokaż wybrany obiekt na mapie</a>
                 </div>
                 <div class="podglad-obiektu" id="pogoda-obiektu">
                     <p class="stan-obiektu" id="status-pogody-obiektu" role="status" aria-live="polite">Wybierz obiekt z listy.</p>
@@ -99,6 +101,34 @@
                 </div>
             </div>
             <noscript><p>Włącz JavaScript, aby wybrać obiekt i pobrać pogodę.</p></noscript>
+        </section>
+
+        <section id="wykresy" class="panel-obiektow" aria-labelledby="tytul-wykresow">
+            <div class="sekcja-naglowek"><div><p class="etykieta">ENERGIA W LICZBACH</p><h2 id="tytul-wykresow">Ile mocy, ile energii?</h2>
+                <p>Moc opisuje, jak szybko instalacja może wytwarzać prąd. Energia mówi, ile go wytworzyła w danym czasie.</p></div></div>
+            <div class="pary-wykresow">
+                <article class="wykres-karta">
+                    <p class="nadtytul-wykresu">PRZYKŁAD OBLICZENIOWY</p><h3>Ile energii da instalacja 2 MW?</h3>
+                    <p>Przy stałej mocy 2 MW każda kolejna godzina pracy daje 2 MWh energii.</p>
+                    <div class="plot-staly"><canvas id="wykres-energii" role="img" aria-label="Energia po jednej, trzech i sześciu godzinach pracy przy stałej mocy 2 MW. Dane w tabeli poniżej."></canvas></div>
+                    <div class="wzor"><strong>2 MW × 3 h = 6 MWh</strong><span>Moc × czas = energia</span></div>
+                    <details class="dane-wykresu" id="tabela-stala"><summary>Dane przykładu</summary>
+                        <table><thead><tr><th scope="col">Czas pracy</th><th scope="col">Energia</th></tr></thead><tbody>
+                        <tr><th scope="row">1 godzina</th><td>2 MWh</td></tr><tr><th scope="row">3 godziny</th><td>6 MWh</td></tr><tr><th scope="row">6 godzin</th><td>12 MWh</td></tr>
+                        </tbody></table></details>
+                </article>
+                <article class="wykres-karta">
+                    <p class="nadtytul-wykresu">OBIEKTY Z MAPY</p><h3>Moc elektryczna instalacji</h3>
+                    <p>Porównaj moc w megawatach. Wybierz słupek lub nazwę w tabeli, aby zobaczyć obiekt na mapie.</p>
+                    <p class="stan-wykresu" id="status-wykresu" role="status">Wczytywanie danych do porównania…</p>
+                    <div class="plot-mocy" hidden><canvas id="wykres-mocy" role="img" aria-label="Poziomy wykres mocy elektrycznej, od największej do najmniejszej. Pełne nazwy i wartości w tabeli poniżej."></canvas></div>
+                    <details class="dane-wykresu" id="tabela-mocy" hidden><summary>Dane instalacji</summary>
+                        <table><thead><tr><th scope="col">Instalacja</th><th scope="col">Moc [MW]</th></tr></thead><tbody id="wiersze-mocy"></tbody></table>
+                    </details>
+                    <p class="uwaga-wykresu">Dla Kleczewa podano sumę mocy paneli i turbin. Żarnowiec pokazano w trybie wytwarzania. Pominięto moc docelową Baltic Power oraz moc cieplną geotermii.</p>
+                </article>
+            </div>
+            <noscript>Włącz JavaScript, aby wyświetlić wykresy i porównać instalacje.</noscript>
         </section>
 
         <section class="panel-pogody" aria-labelledby="pogoda-tytul">
@@ -156,8 +186,10 @@
             }
         });
     </script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="biblioteki/leaflet.js"></script>
     <script src="oze-wspolne.js?v=3"></script>
-    <script src="mapa-pogoda.js?v=5"></script>
+    <script src="biblioteki/chart.js"></script>
+    <script src="wykresy.js"></script>
+    <script src="mapa-pogoda.js?v=6"></script>
 </body>
 </html>

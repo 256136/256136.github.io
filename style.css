@@ -1203,3 +1203,61 @@ footer {
         max-height: 245px;
     }
 }
+
+.skroty-mapy, .pod-mapa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+}
+.skroty-mapy { margin-top: 12px; }
+.skroty-mapy a, .tekstowy {
+    color: #215b4e;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+.skroty-mapy a { font-size: .94rem; padding: 3px 0; }
+.pod-mapa { justify-content: space-between; margin: 8px 0; }
+.pod-mapa .informacja-mapy { margin: 0; }
+.tekstowy {
+    display: inline-block;
+    border: 0;
+    padding: 7px 0;
+    background: none;
+    font-family: inherit;
+    font-size: .94rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.tekstowy[hidden], .plot-mocy[hidden], .plot-staly[hidden] { display: none; }
+.pary-wykresow { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.wykres-karta {
+    min-width: 0;
+    flex: 1 1 270px;
+    background: #f7fbf9;
+    border: 1px solid #d4e4dc;
+    border-radius: 9px;
+    padding: clamp(14px, 2vw, 22px);
+}
+.wykres-karta + .wykres-karta { flex: 1.7 1 400px; background: #fff; }
+.wykres-karta h3 { margin: 4px 0 6px; font-size: 1.15rem; }
+.wykres-karta p { margin: 0 0 12px; }
+.wykres-karta .nadtytul-wykresu { margin: 0; font-weight: 700; font-size: .78rem; color: #406858; letter-spacing: .08em; }
+.plot-staly, .plot-mocy { width: 100%; min-width: 0; position: relative; }
+.plot-staly { height: 185px; }
+.wzor { display: flex; flex-direction: column; margin: 16px 0; padding: 12px 14px; border-left: 3px solid #54826f; background: #e6f1eb; }
+.wzor strong { font-size: 1.12rem; color: #215b4e; }
+.wzor span, .wykres-karta .uwaga-wykresu, .stan-wykresu { font-size: .9rem; color: #4c635a; }
+.stan-wykresu:empty { display: none; }
+.wykres-karta .uwaga-wykresu { margin: 13px 0 0; }
+.dane-wykresu { border-top: 1px solid #d4e3db; margin-top: 10px; }
+.dane-wykresu summary { padding: 9px 0; color: #215b4e; font-weight: 700; cursor: pointer; }
+.dane-wykresu table { width: 100%; border-collapse: collapse; font-size: .91rem; }
+.dane-wykresu th, .dane-wykresu td { padding: 6px 4px; border-bottom: 1px solid #d8e5de; text-align: left; }
+.dane-wykresu tbody th { font-weight: 400; }
+.dane-wykresu td, .dane-wykresu th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#mapa-tytul, #wykresy, #pogoda-obiektu { scroll-margin-top: 12px; }
+@media (max-width: 550px) {
+    .pary-wykresow { flex-flow: column nowrap; align-items: stretch; }
+    .wykres-karta, .wykres-karta + .wykres-karta { flex: 0 1 auto; width: 100%; }
+}
