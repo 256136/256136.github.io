@@ -8,7 +8,7 @@
     <title>Mapa elektrowni OZE | EkoEnergia</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="https://256136.github.io/mapa-pogoda.html">
-    <link rel="stylesheet" href="style.css?v=23">
+    <link rel="stylesheet" href="style.css?v=24">
     <link rel="stylesheet" href="biblioteki/leaflet.css">
 </head>
 <body>
@@ -76,6 +76,7 @@
             <div class="mapa-uklad">
                 <div class="mapa-obraz">
                     <div id="mapa" role="region" class="mapa" aria-label="Interaktywna mapa wybranych instalacji energetycznych w Polsce"></div>
+                    <button type="button" id="widok-polski" class="przycisk-polska" hidden>Wróć do widoku Polski</button>
             <div class="legenda-mapy" aria-label="Legenda mapy">
                 <span><i class="kropka slonce"></i>Słońce</span><span><i class="kropka wiatr"></i>Wiatr</span><span><i class="kropka woda"></i>Woda</span><span><i class="kropka biomasa"></i>Biomasa</span><span><i class="kropka biogaz"></i>Biogaz</span><span><i class="kropka geotermia"></i>Geotermia</span>
             </div>
@@ -86,8 +87,6 @@
                     <div id="szczegoly-wybranego"></div>
                     <p class="stan-obiektu" id="status-pogody-obiektu" role="status" aria-live="polite">Wybierz obiekt z listy.</p>
                     <div id="wynik-pogody-obiektu"></div>
-                    <p class="drobny-tekst">Pogoda modelowa w przybliżonej lokalizacji; ocena warunków jest orientacyjna.</p>
-                    <button type="button" id="widok-polski" class="przycisk-polska" hidden>Wróć do widoku Polski</button>
                 </aside>
             </div>
             <p class="drobny-tekst">To wybór dużych obiektów, nie pełny ranking. Punkty wskazują przybliżoną lokalizację. Moc zainstalowana nie oznacza bieżącej produkcji.</p>
@@ -98,34 +97,25 @@
             <div class="sekcja-naglowek">
                 <div>
                     <p class="etykieta">POZNAJ LOKALIZACJE</p>
-                    <h2 id="obiekty-tytul">Lista instalacji</h2>
-                    <p>Wybierz instalację z listy, aby zobaczyć ją na mapie.</p>
+                    <h2 id="obiekty-tytul">Instalacje i ich moc</h2>
+                    <p>Wybierz obiekt z listy lub wykresu, aby zobaczyć go na mapie.</p>
                 </div>
             </div>
-            <div class="uklad-obiektow">
+            <div class="zestawienie-instalacji">
                 <div class="wybor-obiektow">
-                    <h3>Wybierz obiekt</h3>
+                    <h3>Lista instalacji</h3>
                     <p class="stan-listy" id="status-listy-obiektow" role="status" aria-live="polite">Ładowanie obiektów…</p>
                     <ul id="lista-obiektow" class="lista-instalacji"></ul>
                     <a id="pokaz-na-mapie" class="tekstowy" href="#mapa-tytul" hidden>Pokaż wybrany obiekt na mapie</a>
                 </div>
-            </div>
-            <noscript><p>Włącz JavaScript, aby wybrać obiekt i pobrać pogodę.</p></noscript>
-        </section>
-
-        <section class="panel-obiektow" aria-labelledby="tytul-porownania">
-            <h2 id="tytul-porownania">Porównanie mocy instalacji</h2>
-            <div class="pary-wykresow pv-obiekty">
-                <article class="wykres-karta">
-                    <p class="nadtytul-wykresu">OBIEKTY Z MAPY</p><h3>Moc elektryczna instalacji</h3>
-                    <p>Porównaj moc w megawatach. Wybierz słupek lub nazwę w tabeli, aby zobaczyć obiekt na mapie.</p>
+                <article class="wykres-karta wykres-instalacji">
+                    <h3>Porównanie mocy elektrycznej</h3>
+                    <p>Wykres uwzględnia obiekty z listy z dostępną mocą elektryczną.</p>
                     <p class="stan-wykresu" id="status-wykresu" role="status">Wczytywanie danych do porównania…</p>
-                    <div class="plot-mocy" hidden><canvas id="wykres-mocy" role="img" aria-label="Poziomy wykres mocy elektrycznej, od największej do najmniejszej. Pełne nazwy i wartości w tabeli poniżej."></canvas></div>
-                    <details class="dane-wykresu" id="tabela-mocy" hidden><summary>Dane instalacji</summary>
-                        <table><thead><tr><th scope="col">Instalacja</th><th scope="col">Moc [MW]</th></tr></thead><tbody id="wiersze-mocy"></tbody></table>
-                    </details>
+                    <div class="plot-mocy" hidden><canvas id="wykres-mocy" role="img" aria-label="Wykres mocy elektrycznej instalacji. Nazwy i wartości znajdują się na liście obok."></canvas></div>
                 </article>
             </div>
+            <noscript><p>Włącz JavaScript, aby wyświetlić instalacje i ich moc.</p></noscript>
         </section>
     </main>
 
@@ -144,7 +134,7 @@
     <script src="biblioteki/leaflet.js"></script>
     <script src="oze-wspolne.js?v=18"></script>
     <script src="biblioteki/chart.js"></script>
-    <script src="wykresy.js?v=6"></script>
-    <script src="mapa-pogoda.js?v=21"></script>
+    <script src="wykresy.js?v=7"></script>
+    <script src="mapa-pogoda.js?v=22"></script>
 </body>
 </html>

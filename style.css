@@ -1576,3 +1576,13 @@ footer { background:#d6e8ed; border-color:#bad1da; }
         order: 0;
     }
 }
+
+.przycisk-polska[hidden] { display:none; }
+.zestawienie-instalacji { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+.zestawienie-instalacji .wybor-obiektow { flex:1 1 310px; min-width:0; }
+.zestawienie-instalacji .wykres-instalacji { flex:1.25 1 380px; }
+.lista-instalacji .moc-obiektu { color:#174e59; font-size:.88rem; font-weight:600; }
+@media (max-width:768px) {
+    .zestawienie-instalacji { flex-direction:column; }
+    .zestawienie-instalacji .wybor-obiektow, .zestawienie-instalacji .wykres-instalacji { flex:none; width:100%; }
+}

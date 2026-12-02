@@ -8,7 +8,7 @@
     <title>Symulator PV | EkoEnergia</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="https://256136.github.io/symulator.html">
-    <link rel="stylesheet" href="style.css?v=23">
+    <link rel="stylesheet" href="style.css?v=24">
     <link rel="stylesheet" href="biblioteki/leaflet.css">
 </head>
 <body>
@@ -64,10 +64,12 @@
                     <label for="pv-pojemnosc">Pojemność magazynu [kWh]</label>
                     <input id="pv-pojemnosc" type="text" inputmode="decimal" value="5" maxlength="8" aria-describedby="pv-bez pv-blad">
                     <small id="pv-bez">Wpisz 0, aby odłączyć magazyn.</small>
-                    <label for="pv-dzien">Przebieg dnia</label>
-                    <select id="pv-dzien"><option value="lato">Lato · słonecznie</option><option value="chmury">Lato · chmury w południe</option><option value="zima">Zima · krótki dzień</option></select>
-                    <label for="pv-profil">Kiedy dom zużywa więcej?</label>
-                    <select id="pv-profil"><option value="wieczor">Rano i wieczorem</option><option value="dzien">W ciągu dnia</option><option value="rowno">Równomiernie przez dobę</option></select>
+                    <label for="pv-pora">Pora roku</label>
+                    <select id="pv-pora"><option value="lato">Lato</option><option value="wiosna">Wiosna</option><option value="jesien">Jesień</option><option value="zima">Zima</option></select>
+                    <label for="pv-pogoda">Pogoda w ciągu dnia</label>
+                    <select id="pv-pogoda"><option value="slonce">Słonecznie</option><option value="zmienne">Zmienne zachmurzenie</option><option value="chmury-poludnie">Chmury w południe</option><option value="pochmurno">Pochmurno przez cały dzień</option><option value="deszcz">Deszczowo</option></select>
+                    <label for="pv-profil">Kiedy dom zużywa najwięcej?</label>
+                    <select id="pv-profil"><option value="rano-wieczor">Rano i wieczorem</option><option value="rano">Rano</option><option value="dzien">W ciągu dnia</option><option value="wieczor">Wieczorem</option><option value="noc">W nocy</option><option value="rowno">Równomiernie przez dobę</option></select>
                 </div>
                 <div class="pv-panel">
                     <p id="pv-blad" class="pv-blad" role="status"></p>
@@ -93,7 +95,7 @@
                 </div>
             </div>
             <details class="dane-wykresu pv-zalozenia"><summary>Jak działa symulacja?</summary>
-                <p>To trzy przykładowe doby, nie prognoza dla konkretnego dachu. Model dzieli zadane zużycie między 24 godziny. Produkcja zależy od mocy paneli i wybranego przebiegu nasłonecznienia.</p>
+                <p>To uproszczone scenariusze przykładowej doby, nie prognoza dla konkretnego dachu ani dane pogodowe na żywo. Model dzieli zadane zużycie między 24 godziny zgodnie z wybranym profilem. Produkcja zależy od mocy paneli, pory roku i wybranej pogody.</p>
                 <p>Panele najpierw zasilają dom, potem ładują magazyn, a reszta trafia do sieci. Magazyn zaczyna dobę pusty. Ładowanie i rozładowanie mają po 95% sprawności oraz limit 3 kW w każdym kierunku. Energia pozostała o północy zostaje w magazynie.</p>
             </details>
             <noscript>Włącz JavaScript, aby korzystać z symulatora i wykresów.</noscript>
@@ -113,6 +115,6 @@
     </footer>
     <script src="menu.js"></script>
     <script src="biblioteki/chart.js"></script>
-    <script src="wykresy.js?v=6"></script>
+    <script src="wykresy.js?v=7"></script>
 </body>
 </html>

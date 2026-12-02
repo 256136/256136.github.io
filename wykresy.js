@@ -43,51 +43,41 @@ function rysujSlupki(canvas, etykiety, liczby, jednostka, os, kolory, wybierz) {
     });
 }
 
+let wykresMocy;
+
 function pokazWykresMocy(obiekty, pokazObiekt) {
     const porownanie = obiekty.filter(o => Number.isFinite(o.mocElektrycznaMW)).sort((a, b) => b.mocElektrycznaMW - a.mocElektrycznaMW);
     const status = document.querySelector("#status-wykresu");
+    const canvas = document.querySelector("#wykres-mocy");
+    if (wykresMocy) { wykresMocy.destroy(); wykresMocy = null; }
     if (!porownanie.length) {
-        status.textContent = "Brak danych liczbowych do porównania.";
+        canvas.parentElement.hidden = true;
+        status.textContent = "Brak danych o mocy elektrycznej dla wybranych obiektów.";
         return;
-    }
-    const tabela = document.querySelector("#tabela-mocy");
-    const wiersze = document.querySelector("#wiersze-mocy");
-    tabela.hidden = false;
-    for (const obiekt of porownanie) {
-        const tr = document.createElement("tr");
-        const nazwa = document.createElement("th");
-        nazwa.scope = "row";
-        const link = document.createElement("a");
-        link.href = "#mapa-tytul";
-        link.textContent = obiekt.nazwa;
-        link.addEventListener("click", e => { e.preventDefault(); pokazObiekt(obiekt); });
-        nazwa.append(link);
-        const moc = document.createElement("td");
-        moc.textContent = formatMocy.format(obiekt.mocElektrycznaMW);
-        tr.append(nazwa, moc);
-        wiersze.append(tr);
     }
     if (typeof Chart === "undefined") {
-        tabela.open = true;
-        status.textContent = "Wykres jest niedostępny. Wartości znajdziesz w tabeli.";
+        canvas.parentElement.hidden = true;
+        status.textContent = "Wykres jest niedostępny. Informacje o mocy znajdziesz na liście.";
         return;
     }
-    const canvas = document.querySelector("#wykres-mocy");
     canvas.parentElement.hidden = false;
     canvas.parentElement.style.height = (90 + 31 * porownanie.length) + "px";
-    rysujSlupki(canvas, porownanie.map(o => o.skrot || o.nazwa), porownanie.map(o => o.mocElektrycznaMW),
+    wykresMocy = rysujSlupki(canvas, porownanie.map(o => o.skrot || o.nazwa), porownanie.map(o => o.mocElektrycznaMW),
         "MW", "Moc elektryczna [MW]", porownanie.map(o => odcienieMocy[o.rodzaj] || "#387964"), i => pokazObiekt(porownanie[i]));
     status.textContent = "";
 }
 
-function symulujDobePV(moc, popyt, pojemnosc, dzien, profil) {
-    const zima = dzien === "zima";
-    const wschod = zima ? 8 : 5, zachod = zima ? 16 : 21;
+function symulujDobePV(moc, popyt, pojemnosc, pora, pogoda, profil) {
+    const pory = {wiosna: [6, 19, 0.9], lato: [5, 21, 1], jesien: [7, 17, 0.77], zima: [8, 16, 0.55]};
+    const [wschod, zachod, sezon] = pory[pora] || pory.lato;
     const garb = (h, s, szer) => Math.exp(-0.5 * ((h - s) / szer) ** 2);
     const wagi = Array.from({length: 24}, (_, h) => {
         if (profil === "rowno") return 1;
-        if (profil === "dzien") return 0.4 + 1.8 * garb(h, 12.5, 3.1) + 0.6 * garb(h, 19, 1.7);
-        return 0.35 + 1.3 * garb(h, 7, 1.3) + 2.3 * garb(h, 20, 1.8);
+        if (profil === "rano") return 0.3 + 2.8 * garb(h, 7, 2);
+        if (profil === "dzien") return 0.35 + 2.4 * garb(h, 13, 3);
+        if (profil === "wieczor") return 0.3 + 2.8 * garb(h, 20, 2.2);
+        if (profil === "noc") return 0.3 + 2.5 * (garb(h, 0, 3) + garb(h, 24, 3));
+        return 0.35 + 1.8 * garb(h, 7, 1.7) + 2.2 * garb(h, 20, 1.8);
     });
     const sumaWag = wagi.reduce((a, b) => a + b, 0);
     const sprawnosc = 0.95, limit = 3;
@@ -95,8 +85,10 @@ function symulujDobePV(moc, popyt, pojemnosc, dzien, profil) {
     return wagi.map((waga, h) => {
         const t = h + 0.5;
         const slonce = t <= wschod || t >= zachod ? 0 : Math.sin(Math.PI * (t - wschod) / (zachod - wschod)) ** 1.6;
-        const pogoda = dzien === "chmury" ? 0.82 - 0.68 * garb(t, 12.5, 2.6) : zima ? 0.39 : 0.82;
-        const pv = moc * slonce * pogoda, zuzycie = popyt * waga / sumaWag;
+        const warunki = pogoda === "zmienne" ? 0.77 - 0.27 * garb(t, 10, 1.2) - 0.3 * garb(t, 15, 1.4)
+            : pogoda === "chmury-poludnie" ? 0.82 - 0.68 * garb(t, (wschod + zachod) / 2, 2)
+            : pogoda === "pochmurno" ? 0.3 : pogoda === "deszcz" ? 0.16 : 0.82;
+        const pv = moc * slonce * sezon * warunki, zuzycie = popyt * waga / sumaWag;
         const wprost = Math.min(pv, zuzycie), nadwyzka = pv - wprost, brak = zuzycie - wprost;
         const laduj = Math.min(nadwyzka, limit, Math.max(0, pojemnosc - stan) / sprawnosc);
         const rozladuj = Math.min(brak, limit, stan * sprawnosc);
@@ -178,7 +170,7 @@ function uruchomSymulatorPV() {
         el("wyniki").hidden = bledy.length > 0;
         if (bledy.length) { dane = []; return; }
         const [moc, zuzycie, pojemnosc] = wartosci;
-        dane = symulujDobePV(moc, zuzycie, pojemnosc, el("dzien").value, el("profil").value);
+        dane = symulujDobePV(moc, zuzycie, pojemnosc, el("pora").value, el("pogoda").value, el("profil").value);
         const suma = klucz => dane.reduce((s, r) => s + r[klucz], 0);
         const zakup = suma("zakup"), zMagazynu = suma("rozladuj");
         el("udzial").textContent = zuzycie ? Math.round(100 * (zuzycie - zakup) / zuzycie) + "%" : "—";
@@ -191,7 +183,7 @@ function uruchomSymulatorPV() {
         rysuj();
     }
     pola.forEach(([id]) => el(id).addEventListener("input", przelicz));
-    ["dzien", "profil"].forEach(id => el(id).addEventListener("change", przelicz));
+    ["pora", "pogoda", "profil"].forEach(id => el(id).addEventListener("change", przelicz));
     el("godz").addEventListener("input", pokazGodzine);
     przelicz();
 }

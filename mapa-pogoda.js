@@ -5,6 +5,7 @@ const statusMapy = document.querySelector("#status-mapy");
 let obiekty = [];
 let mapa;
 let warstwaObiektow;
+let zoomPolski = null;
 const znaczniki = new Map();
 const powrotMapy = document.querySelector("#widok-polski");
 const pokazNaMapie = document.querySelector("#pokaz-na-mapie");
@@ -49,10 +50,15 @@ try {
     mapa.attributionControl.setPrefix(false);
     dodajPodkladOZE(mapa);
     warstwaObiektow = L.layerGroup().addTo(mapa);
+    mapa.on("zoomend", aktualizujPrzyciskPowrotu);
 } catch (blad) {
     statusMapy.textContent = "Nie udało się wczytać mapy. Sprawdź połączenie z internetem i odśwież stronę.";
     document.querySelector("#mapa").hidden = true;
 }
+function aktualizujPrzyciskPowrotu() {
+    powrotMapy.hidden = !mapa || zoomPolski === null || mapa.getZoom() <= zoomPolski;
+}
+
 function widokGrupy(grupa) {
     if (!mapa || !grupa.length) return;
     mapa.closePopup();
@@ -68,7 +74,11 @@ function pokazLokalizacje(obiekt) {
 }
 
 function przejdzDoMapy(obiekt) {
-    if (!mapa) return;
+    if (!mapa) {
+        wybierzObiekt(obiekt, false);
+        document.querySelector("#pogoda-obiektu").scrollIntoView({block: "start"});
+        return;
+    }
     if (!znaczniki.has(obiekt.id)) {
         szukajInstalacji.value = "";
         filtrEnergii.value = "wszystkie";
@@ -84,6 +94,7 @@ function zmienFiltr() {
     const grupa = pasujaceObiekty();
     aktualizujMape();
     przygotujListeObiektow();
+    pokazWykresMocy(grupa, przejdzDoMapy);
     widokGrupy(grupa);
     if (!grupa.length) {
         wybranyObiekt = null;
@@ -144,14 +155,18 @@ function przygotujListeObiektow() {
         const przycisk = document.createElement("button");
         const nazwa = document.createElement("strong");
         const rodzaj = document.createElement("span");
+        const moc = document.createElement("span");
         przycisk.type = "button";
         przycisk.className = "wybor-obiektu";
         przycisk.dataset.id = String(obiekt.id);
         przycisk.setAttribute("aria-pressed", "false");
         nazwa.textContent = obiekt.nazwa;
         rodzaj.textContent = obiekt.etykieta;
+        moc.className = "moc-obiektu";
+        moc.textContent = "Moc / rodzaj: " + obiekt.moc + (obiekt.inneRodzaje?.length && Number.isFinite(obiekt.mocElektrycznaMW) ? " · razem " + obiekt.mocElektrycznaMW.toLocaleString("pl-PL") + " MW" : "");
         przycisk.appendChild(nazwa);
         przycisk.appendChild(rodzaj);
+        przycisk.appendChild(moc);
         przycisk.addEventListener("click", function () { wybierzObiekt(obiekt); });
         pozycja.appendChild(przycisk);
         listaObiektow.appendChild(pozycja);
@@ -246,7 +261,8 @@ async function wczytajObiekty() {
         przygotujListeObiektow();
         aktualizujMape();
         widokGrupy(obiekty);
-        powrotMapy.hidden = !mapa;
+        zoomPolski = mapa ? mapa.getZoom() : null;
+        aktualizujPrzyciskPowrotu();
         pokazNaMapie.hidden = !mapa;
         const parametr = new URLSearchParams(window.location.search).get("obiekt");
         const wskazany = obiekty.find(o => String(o.id) === parametr);
@@ -259,11 +275,11 @@ async function wczytajObiekty() {
         return;
     }
     pokazWykresMocy(obiekty, function (obiekt) {
-        if (mapa) { przejdzDoMapy(obiekt); return; }
-        filtrEnergii.value = "wszystkie";
-        przygotujListeObiektow();
-        wybierzObiekt(obiekt, false);
-        document.querySelector("#pogoda-obiektu").scrollIntoView({block: "start"});
+        if (mapa) przejdzDoMapy(obiekt);
+        else {
+            wybierzObiekt(obiekt, false);
+            document.querySelector("#pogoda-obiektu").scrollIntoView({block: "start"});
+        }
     });
 }
 
