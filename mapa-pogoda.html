@@ -8,7 +8,7 @@
     <title>Mapa elektrowni OZE | EkoEnergia</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="https://256136.github.io/mapa-pogoda.html">
-    <link rel="stylesheet" href="style.css?v=22">
+    <link rel="stylesheet" href="style.css?v=23">
     <link rel="stylesheet" href="biblioteki/leaflet.css">
 </head>
 <body>
@@ -76,6 +76,9 @@
             <div class="mapa-uklad">
                 <div class="mapa-obraz">
                     <div id="mapa" role="region" class="mapa" aria-label="Interaktywna mapa wybranych instalacji energetycznych w Polsce"></div>
+            <div class="legenda-mapy" aria-label="Legenda mapy">
+                <span><i class="kropka slonce"></i>Słońce</span><span><i class="kropka wiatr"></i>Wiatr</span><span><i class="kropka woda"></i>Woda</span><span><i class="kropka biomasa"></i>Biomasa</span><span><i class="kropka biogaz"></i>Biogaz</span><span><i class="kropka geotermia"></i>Geotermia</span>
+            </div>
                     <p class="informacja-mapy" id="status-mapy" role="status">Ładowanie mapy…</p>
                 </div>
                 <aside class="podglad-obiektu mapa-szczegoly" id="pogoda-obiektu" aria-labelledby="szczegoly-tytul">
@@ -86,9 +89,6 @@
                     <p class="drobny-tekst">Pogoda modelowa w przybliżonej lokalizacji; ocena warunków jest orientacyjna.</p>
                     <button type="button" id="widok-polski" class="przycisk-polska" hidden>Wróć do widoku Polski</button>
                 </aside>
-            </div>
-            <div class="legenda-mapy" aria-label="Legenda mapy">
-                <span><i class="kropka slonce"></i>Słońce</span><span><i class="kropka wiatr"></i>Wiatr</span><span><i class="kropka woda"></i>Woda</span><span><i class="kropka biomasa"></i>Biomasa</span><span><i class="kropka biogaz"></i>Biogaz</span><span><i class="kropka geotermia"></i>Geotermia</span>
             </div>
             <p class="drobny-tekst">To wybór dużych obiektów, nie pełny ranking. Punkty wskazują przybliżoną lokalizację. Moc zainstalowana nie oznacza bieżącej produkcji.</p>
             <noscript><p>Włącz JavaScript, aby zobaczyć interaktywną mapę.</p></noscript>
@@ -124,13 +124,6 @@
                     <details class="dane-wykresu" id="tabela-mocy" hidden><summary>Dane instalacji</summary>
                         <table><thead><tr><th scope="col">Instalacja</th><th scope="col">Moc [MW]</th></tr></thead><tbody id="wiersze-mocy"></tbody></table>
                     </details>
-                    <details class="dane-wykresu" id="tabela-stala"><summary>Przykład: produkcja przy stałej mocy 2 MW</summary>
-                        <p>Przy stałej mocy 2 MW instalacja wytwarza 2 MWh w każdej godzinie.</p>
-                        <div class="plot-staly"><canvas id="wykres-energii" role="img" aria-label="Energia po jednej, trzech i sześciu godzinach przy mocy 2 MW. Wartości w tabeli poniżej."></canvas></div>
-                        <table><thead><tr><th scope="col">Czas pracy</th><th scope="col">Energia</th></tr></thead><tbody>
-                        <tr><th scope="row">1 godzina</th><td>2 MWh</td></tr><tr><th scope="row">3 godziny</th><td>6 MWh</td></tr><tr><th scope="row">6 godzin</th><td>12 MWh</td></tr>
-                        </tbody></table>
-                    </details>
                 </article>
             </div>
         </section>
@@ -151,7 +144,7 @@
     <script src="biblioteki/leaflet.js"></script>
     <script src="oze-wspolne.js?v=18"></script>
     <script src="biblioteki/chart.js"></script>
-    <script src="wykresy.js?v=5"></script>
-    <script src="mapa-pogoda.js?v=20"></script>
+    <script src="wykresy.js?v=6"></script>
+    <script src="mapa-pogoda.js?v=21"></script>
 </body>
 </html>

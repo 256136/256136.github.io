@@ -40,9 +40,7 @@ function aktualizujMape() {
         znaczniki.set(obiekt.id, znacznik);
         return znacznik;
     }}).addTo(warstwaObiektow);
-    const liczba = widoczne.length;
-    const forma = liczba === 1 ? "obiekt" : (liczba % 10 >= 2 && liczba % 10 <= 4 && (liczba % 100 < 12 || liczba % 100 > 14) ? "obiekty" : "obiektów");
-    statusMapy.textContent = `Na mapie: ${liczba} ${forma}.`;
+    statusMapy.textContent = "";
 }
 
 try {

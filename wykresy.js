@@ -43,21 +43,6 @@ function rysujSlupki(canvas, etykiety, liczby, jednostka, os, kolory, wybierz) {
     });
 }
 
-function pokazWykresEnergii() {
-    const canvas = document.querySelector("#wykres-energii");
-    const przyklad = document.querySelector("#tabela-stala");
-    if (typeof Chart === "undefined") {
-        canvas.parentElement.hidden = true;
-        return;
-    }
-    let wykres;
-    function pokazPrzyklad() {
-        if (przyklad.open && !wykres) wykres = rysujSlupki(canvas, ["1 godz.", "3 godz.", "6 godz."], [2, 6, 12], "MWh", "Energia [MWh]", "#387964");
-    }
-    przyklad.addEventListener("toggle", pokazPrzyklad);
-    pokazPrzyklad();
-}
-
 function pokazWykresMocy(obiekty, pokazObiekt) {
     const porownanie = obiekty.filter(o => Number.isFinite(o.mocElektrycznaMW)).sort((a, b) => b.mocElektrycznaMW - a.mocElektrycznaMW);
     const status = document.querySelector("#status-wykresu");
@@ -94,8 +79,6 @@ function pokazWykresMocy(obiekty, pokazObiekt) {
         "MW", "Moc elektryczna [MW]", porownanie.map(o => odcienieMocy[o.rodzaj] || "#387964"), i => pokazObiekt(porownanie[i]));
     status.textContent = "";
 }
-
-if (document.querySelector("#tabela-stala")) pokazWykresEnergii();
 
 function symulujDobePV(moc, popyt, pojemnosc, dzien, profil) {
     const zima = dzien === "zima";
