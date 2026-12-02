@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Mateusz Skrobek">
-    <meta name="description" content="Mapa wybranych dużych instalacji OZE w Polsce oraz aktualna pogoda dla miast wojewódzkich.">
-    <meta name="keywords" content="OZE, energia słoneczna, energia wiatrowa, energia wodna, geotermia, biomasa, biogaz">
-    <title>Mapa i pogoda | EkoEnergia</title>
-    <link rel="stylesheet" href="style.css?v=18">
+    <meta name="description" content="Mapa wybranych instalacji OZE w Polsce, ich moc i aktualna pogoda w okolicy.">
+    <title>Mapa elektrowni OZE | EkoEnergia</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://256136.github.io/mapa-pogoda.html">
+    <link rel="stylesheet" href="style.css?v=21">
     <link rel="stylesheet" href="biblioteki/leaflet.css">
 </head>
 <body>
+    <a class="pomin" href="#tresc">Przejdź do treści</a>
     <header>
         <div class="content">
             <a class="logo" href="index.html">EkoEnergia</a>
@@ -34,21 +36,18 @@
             </button>
             <ul class="menu" id="menu-glowne">
                 <li><a href="index.html">Strona główna</a></li>
-                <li><a href="rodzaje.html">Rodzaje</a></li>
-                <li><a href="korzysci.html">Korzyści</a></li>
-                <li><a href="ograniczenia.html">Ograniczenia</a></li>
-                <li><a href="mapa-pogoda.html" aria-current="page">Mapa i pogoda</a></li>
-                <li><a href="zrodla.html">Źródła</a></li>
+                <li><a href="rodzaje.html">Rodzaje OZE</a></li>
+                <li><a href="mapa-pogoda.html" aria-current="page">Mapa elektrowni</a></li>
+                <li><a href="pogoda.html">Pogoda</a></li>
+                <li><a href="symulator.html">Symulator PV</a></li>
             </ul>
         </div>
     </nav>
 
-    <main class="content strona-mapy">
+    <main id="tresc" tabindex="-1" class="content strona-mapy">
         <div class="banner">
-            <p class="etykieta">OZE W POLSCE</p>
-            <h1>Mapa i pogoda</h1>
-            <p>Sprawdź, gdzie pracują polskie instalacje OZE, porównaj ich moc i zobacz, jaka jest dziś pogoda.
-            </p><div class="skroty-mapy" aria-label="Skróty do sekcji"><a href="#mapa-tytul">Mapa instalacji</a><a href="#wykresy">Symulator i wykresy</a><a href="#pogoda-tytul">Pogoda w miastach</a></div>
+            <h1>Mapa elektrowni OZE</h1>
+            <p>Znajdź instalację, sprawdź jej moc i pogodę w okolicy.</p>
         </div>
 
         <section class="panel-mapy" aria-labelledby="mapa-tytul">
@@ -58,6 +57,8 @@
                     <h2 id="mapa-tytul" tabindex="-1">Energia na mapie Polski</h2>
                     <p>Kliknij znacznik lub wybierz obiekt z listy poniżej, aby przybliżyć jego lokalizację.</p>
                 </div>
+                <div class="filtry-mapy">
+                <div class="wybor-filtra"><label for="szukaj-instalacji">Szukaj instalacji</label><input id="szukaj-instalacji" type="search" placeholder="Nazwa lub miejscowość" autocomplete="off"></div>
                 <div class="wybor-filtra">
                     <label for="filtr-energii">Rodzaj energii</label>
                     <select id="filtr-energii" disabled>
@@ -70,9 +71,22 @@
                         <option value="geotermia">Geotermalna</option>
                     </select>
                 </div>
+                </div>
             </div>
-            <div id="mapa" class="mapa" aria-label="Interaktywna mapa wybranych instalacji energetycznych w Polsce"></div>
-            <div class="pod-mapa"><p class="informacja-mapy" id="status-mapy" role="status">Ładowanie mapy…</p><button type="button" id="widok-polski" class="tekstowy" hidden>Wróć do widoku Polski</button></div>
+            <div class="mapa-uklad">
+                <div class="mapa-obraz">
+                    <div id="mapa" role="region" class="mapa" aria-label="Interaktywna mapa wybranych instalacji energetycznych w Polsce"></div>
+                    <p class="informacja-mapy" id="status-mapy" role="status">Ładowanie mapy…</p>
+                </div>
+                <aside class="podglad-obiektu mapa-szczegoly" id="pogoda-obiektu" aria-labelledby="szczegoly-tytul">
+                    <h3 id="szczegoly-tytul">Wybrana instalacja</h3>
+                    <div id="szczegoly-wybranego"></div>
+                    <p class="stan-obiektu" id="status-pogody-obiektu" role="status" aria-live="polite">Wybierz obiekt z listy.</p>
+                    <div id="wynik-pogody-obiektu"></div>
+                    <p class="drobny-tekst">Pogoda modelowa w przybliżonej lokalizacji; ocena warunków jest orientacyjna.</p>
+                    <button type="button" id="widok-polski" class="przycisk-polska" hidden>Wróć do widoku Polski</button>
+                </aside>
+            </div>
             <div class="legenda-mapy" aria-label="Legenda mapy">
                 <span><i class="kropka slonce"></i>Słońce</span><span><i class="kropka wiatr"></i>Wiatr</span><span><i class="kropka woda"></i>Woda</span><span><i class="kropka biomasa"></i>Biomasa</span><span><i class="kropka biogaz"></i>Biogaz</span><span><i class="kropka geotermia"></i>Geotermia</span>
             </div>
@@ -84,8 +98,8 @@
             <div class="sekcja-naglowek">
                 <div>
                     <p class="etykieta">POZNAJ LOKALIZACJE</p>
-                    <h2 id="obiekty-tytul">Pogoda przy obiektach</h2>
-                    <p>Wybierz obiekt i sprawdź warunki w jego okolicy.</p>
+                    <h2 id="obiekty-tytul">Lista instalacji</h2>
+                    <p>Wybierz instalację z listy, aby zobaczyć ją na mapie.</p>
                 </div>
             </div>
             <div class="uklad-obiektow">
@@ -95,59 +109,12 @@
                     <ul id="lista-obiektow" class="lista-instalacji"></ul>
                     <a id="pokaz-na-mapie" class="tekstowy" href="#mapa-tytul" hidden>Pokaż wybrany obiekt na mapie</a>
                 </div>
-                <div class="podglad-obiektu" id="pogoda-obiektu">
-                    <p class="stan-obiektu" id="status-pogody-obiektu" role="status" aria-live="polite">Wybierz obiekt z listy.</p>
-                    <div id="wynik-pogody-obiektu"></div>
-                </div>
             </div>
             <noscript><p>Włącz JavaScript, aby wybrać obiekt i pobrać pogodę.</p></noscript>
         </section>
 
-        <section id="wykresy" class="panel-obiektow" aria-labelledby="tytul-wykresow">
-            <div class="sekcja-naglowek"><div><p class="etykieta">ENERGIA W LICZBACH</p>
-                <h2 id="tytul-wykresow">Czy domowi wystarczy słońca do wieczora?</h2>
-                <p>W południe panele mogą produkować więcej, niż potrzebuje dom. Sprawdź, ile z tej nadwyżki da się zachować na wieczór.</p></div></div>
-            <div class="pv-lab">
-                <div class="pv-ustawienia">
-                    <h3>Twój dom</h3>
-                    <label for="pv-moc">Moc paneli [kWp]</label>
-                    <input id="pv-moc" type="text" inputmode="decimal" value="5" maxlength="8" aria-describedby="pv-blad">
-                    <label for="pv-zuzycie">Zużycie na dobę [kWh]</label>
-                    <input id="pv-zuzycie" type="text" inputmode="decimal" value="12" maxlength="8" aria-describedby="pv-blad">
-                    <label for="pv-pojemnosc">Pojemność magazynu [kWh]</label>
-                    <input id="pv-pojemnosc" type="text" inputmode="decimal" value="5" maxlength="8" aria-describedby="pv-bez pv-blad">
-                    <small id="pv-bez">Wpisz 0, aby odłączyć magazyn.</small>
-                    <label for="pv-dzien">Przebieg dnia</label>
-                    <select id="pv-dzien"><option value="lato">Lato · słonecznie</option><option value="chmury">Lato · chmury w południe</option><option value="zima">Zima · krótki dzień</option></select>
-                    <label for="pv-profil">Kiedy dom zużywa więcej?</label>
-                    <select id="pv-profil"><option value="wieczor">Rano i wieczorem</option><option value="dzien">W ciągu dnia</option><option value="rowno">Równomiernie przez dobę</option></select>
-                </div>
-                <div class="pv-panel">
-                    <p id="pv-blad" class="pv-blad" role="status"></p>
-                    <div id="pv-wyniki" hidden>
-                        <h3>Bilans doby</h3>
-                        <div class="pv-miary">
-                            <div><span>Pokrycie zużycia z PV</span><strong id="pv-udzial"></strong></div>
-                            <div><span>Pobrano z sieci</span><strong id="pv-import"></strong></div>
-                            <div><span>Oddano do sieci</span><strong id="pv-eksport"></strong></div>
-                        </div>
-                        <p id="pv-porownanie" class="pv-porownanie" aria-live="polite"></p>
-                        <h4>Skąd dom bierze prąd?</h4>
-                        <p class="pv-opis">Słupki pokazują zużycie w każdej godzinie, a linia – całą produkcję paneli.</p>
-                        <div class="pv-plot"><canvas id="pv-wykres" role="img" aria-label="Dobowy wykres produkcji i źródeł zasilania domu. Dane dla każdej godziny dostępne pod wykresem."></canvas></div>
-                        <div class="pv-legenda"><span><i class="pv-direct"></i>Prosto z paneli</span><span><i class="pv-mag"></i>Z magazynu</span><span><i class="pv-grid"></i>Z sieci</span><span><i class="pv-line"></i>Produkcja PV</span></div>
-                        <div class="pv-godzina">
-                            <div><label for="pv-godz">Sprawdź godzinę</label><output id="pv-przedzial" for="pv-godz"></output></div>
-                            <input id="pv-godz" type="range" min="0" max="23" step="1" value="20">
-                            <p id="pv-odczyt" aria-live="polite"></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <details class="dane-wykresu pv-zalozenia"><summary>Jak działa symulacja?</summary>
-                <p>To trzy przykładowe doby, nie prognoza dla konkretnego dachu. Model dzieli zadane zużycie między 24 godziny. Produkcja zależy od mocy paneli i wybranego przebiegu nasłonecznienia.</p>
-                <p>Panele najpierw zasilają dom, potem ładują magazyn, a reszta trafia do sieci. Magazyn zaczyna dobę pusty. Ładowanie i rozładowanie mają po 95% sprawności oraz limit 3 kW w każdym kierunku. Energia pozostała o północy zostaje w magazynie.</p>
-            </details>
+        <section class="panel-obiektow" aria-labelledby="tytul-porownania">
+            <h2 id="tytul-porownania">Porównanie mocy instalacji</h2>
             <div class="pary-wykresow pv-obiekty">
                 <article class="wykres-karta">
                     <p class="nadtytul-wykresu">OBIEKTY Z MAPY</p><h3>Moc elektryczna instalacji</h3>
@@ -166,27 +133,6 @@
                     </details>
                 </article>
             </div>
-            <noscript>Włącz JavaScript, aby korzystać z symulatora i wykresów.</noscript>
-        </section>
-
-        <section class="panel-pogody" aria-labelledby="pogoda-tytul">
-            <div class="sekcja-naglowek">
-                <div>
-                    <p class="etykieta">AKTUALNE WARUNKI</p>
-                    <h2 id="pogoda-tytul">Pogoda a energia</h2>
-                    <p>Porównaj słońce i wiatr w miastach wojewódzkich.</p>
-                </div>
-                <div class="pogoda-kontrolki">
-                    <div class="wybor-filtra">
-                        <label for="wybor-miasta">Miasto</label>
-                        <select id="wybor-miasta"><option value="wszystkie">Wszystkie miasta</option></select>
-                    </div>
-                    <button class="przycisk-odswiez" id="odswiez-pogode" type="button">Odśwież pogodę</button>
-                </div>
-            </div>
-            <p class="status-pogody" id="status-pogody" role="status" aria-live="polite">Pobieranie danych pogodowych…</p>
-            <div class="miasta" id="miasta"></div>
-            <noscript><p>Włącz JavaScript, aby pobrać aktualną pogodę.</p></noscript>
         </section>
     </main>
 
@@ -195,39 +141,17 @@
             <ul>
                 <li>Autor: Mateusz Skrobek</li>
                 <li>Przedmiot: Projektowanie serwisów WWW</li>
+                <li><a href="zrodla.html">Źródła</a></li>
             </ul>
         </div>
         <div class="copyright">&#169; 2026 EkoEnergia. Projekt edukacyjny.</div>
     </footer>
-    <script>
-        const hamburger = document.querySelector("#menu-toggle");
-        const menu = document.querySelector(".menu");
-        menu.classList.add("js-gotowe");
-        hamburger.hidden = false;
-
-        function zmienMenu() {
-            const otwarte = menu.classList.toggle("active");
-            hamburger.setAttribute("aria-expanded", String(otwarte));
-            hamburger.setAttribute("aria-label", otwarte ? "Zamknij menu" : "Otwórz menu");
-        }
-
-        hamburger.addEventListener("click", zmienMenu);
-        window.addEventListener("keydown", function (zdarzenie) {
-            if (zdarzenie.key === "Escape" && menu.classList.contains("active")) {
-                zmienMenu();
-                hamburger.focus();
-            }
-        });
-        window.addEventListener("resize", function () {
-            if (window.innerWidth > 768 && menu.classList.contains("active")) {
-                zmienMenu();
-            }
-        });
-    </script>
+    <script src="stare-adresy.js"></script>
+    <script src="menu.js"></script>
     <script src="biblioteki/leaflet.js"></script>
-    <script src="oze-wspolne.js?v=3"></script>
+    <script src="oze-wspolne.js?v=18"></script>
     <script src="biblioteki/chart.js"></script>
-    <script src="wykresy.js?v=3"></script>
-    <script src="mapa-pogoda.js?v=6"></script>
+    <script src="wykresy.js?v=5"></script>
+    <script src="mapa-pogoda.js?v=20"></script>
 </body>
 </html>

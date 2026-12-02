@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Mateusz Skrobek">
     <meta name="description" content="Materiały wykorzystane przy opracowaniu opisów odnawialnych źródeł energii oraz odnośniki do dalszej lektury.">
-    <meta name="keywords" content="OZE, energia słoneczna, energia wiatrowa, energia wodna, geotermia, biomasa, biogaz">
     <title>Źródła informacji | EkoEnergia</title>
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://256136.github.io/zrodla.html">
+    <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
+    <a class="pomin" href="#tresc">Przejdź do treści</a>
     <header>
         <div class="content">
             <a class="logo" href="index.html">EkoEnergia</a>
@@ -33,16 +35,15 @@
             </button>
             <ul class="menu" id="menu-glowne">
                 <li><a href="index.html">Strona główna</a></li>
-                <li><a href="rodzaje.html">Rodzaje</a></li>
-                <li><a href="korzysci.html">Korzyści</a></li>
-                <li><a href="ograniczenia.html">Ograniczenia</a></li>
-                <li><a href="mapa-pogoda.html">Mapa i pogoda</a></li>
-                <li><a href="zrodla.html" aria-current="page">Źródła</a></li>
+                <li><a href="rodzaje.html">Rodzaje OZE</a></li>
+                <li><a href="mapa-pogoda.html">Mapa elektrowni</a></li>
+                <li><a href="pogoda.html">Pogoda</a></li>
+                <li><a href="symulator.html">Symulator PV</a></li>
             </ul>
         </div>
     </nav>
 
-    <main class="content">
+    <main id="tresc" tabindex="-1" class="content">
         <div class="banner">
             <h1>Źródła informacji</h1>
             <p>Materiały wykorzystane przy opracowaniu opisów odnawialnych źródeł energii oraz odnośniki do dalszej lektury.</p>
@@ -76,34 +77,11 @@
             <ul>
                 <li>Autor: Mateusz Skrobek</li>
                 <li>Przedmiot: Projektowanie serwisów WWW</li>
+                <li><a href="zrodla.html" aria-current="page">Źródła</a></li>
             </ul>
         </div>
         <div class="copyright">&#169; 2026 EkoEnergia. Projekt edukacyjny.</div>
     </footer>
-    <script>
-        const hamburger = document.querySelector("#menu-toggle");
-        const menu = document.querySelector(".menu");
-        menu.classList.add("js-gotowe");
-        hamburger.hidden = false;
-
-        function zmienMenu() {
-            const otwarte = menu.classList.toggle("active");
-            hamburger.setAttribute("aria-expanded", String(otwarte));
-            hamburger.setAttribute("aria-label", otwarte ? "Zamknij menu" : "Otwórz menu");
-        }
-
-        hamburger.addEventListener("click", zmienMenu);
-        window.addEventListener("keydown", function (zdarzenie) {
-            if (zdarzenie.key === "Escape" && menu.classList.contains("active")) {
-                zmienMenu();
-                hamburger.focus();
-            }
-        });
-        window.addEventListener("resize", function () {
-            if (window.innerWidth > 768 && menu.classList.contains("active")) {
-                zmienMenu();
-            }
-        });
-    </script>
+    <script src="menu.js"></script>
 </body>
 </html>

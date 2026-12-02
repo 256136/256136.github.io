@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Mateusz Skrobek">
-    <meta name="description" content="Odnawialne źródła energii (OZE) wykorzystują zasoby odtwarzające się w naturalnych procesach. Należą do nich energia słoneczna, wiatrowa, wodna, geotermalna oraz energia z biomasy.">
-    <meta name="keywords" content="OZE, energia słoneczna, energia wiatrowa, energia wodna, geotermia, biomasa, biogaz">
-    <title>Strona główna | EkoEnergia</title>
-    <link rel="stylesheet" href="style.css?v=15">
+    <meta name="description" content="Poznaj sześć odnawialnych źródeł energii. Znajdź instalację na mapie Polski, sprawdź pogodę i zasymuluj dobę domu z fotowoltaiką.">
+    <title>Odnawialne źródła energii w Polsce | EkoEnergia</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://256136.github.io/">
+    <link rel="stylesheet" href="style.css?v=21">
     <link rel="stylesheet" href="biblioteki/leaflet.css">
 </head>
 <body>
+    <a class="pomin" href="#tresc">Przejdź do treści</a>
     <header>
         <div class="content">
             <a class="logo" href="index.html">EkoEnergia</a>
@@ -34,19 +36,18 @@
             </button>
             <ul class="menu" id="menu-glowne">
                 <li><a href="index.html" aria-current="page">Strona główna</a></li>
-                <li><a href="rodzaje.html">Rodzaje</a></li>
-                <li><a href="korzysci.html">Korzyści</a></li>
-                <li><a href="ograniczenia.html">Ograniczenia</a></li>
-                <li><a href="mapa-pogoda.html">Mapa i pogoda</a></li>
-                <li><a href="zrodla.html">Źródła</a></li>
+                <li><a href="rodzaje.html">Rodzaje OZE</a></li>
+                <li><a href="mapa-pogoda.html">Mapa elektrowni</a></li>
+                <li><a href="pogoda.html">Pogoda</a></li>
+                <li><a href="symulator.html">Symulator PV</a></li>
             </ul>
         </div>
     </nav>
 
-    <main class="content strona-glowna">
+    <main id="tresc" tabindex="-1" class="content strona-glowna">
         <div class="banner">
             <h1>Odnawialne źródła energii</h1>
-            <p>Odnawialne źródła energii (OZE) wykorzystują zasoby odtwarzające się w naturalnych procesach. Należą do nich energia słoneczna, wiatrowa, wodna, geotermalna oraz energia z biomasy.</p>
+            <p>Poznaj rodzaje OZE, sprawdź pogodę i odkryj instalacje energetyczne w Polsce.</p>
         </div>
         <section class="kolumna kolumna-glowna" aria-labelledby="tytul-pogody-glownej">
             <p class="etykieta">NA BIEŻĄCO</p>
@@ -57,17 +58,18 @@
                 <select id="miasto-glowna"><option value="2">Łódź</option></select>
             </div>
             <p class="stan-glowny" id="pogoda-glowna-status" role="status" aria-live="polite">Pobieranie pogody…</p>
+            <button id="ponow-pogode" class="tekstowy" type="button" hidden>Spróbuj ponownie</button>
             <div id="pogoda-glowna-karta"></div>
             <noscript><p>Włącz JavaScript, aby zobaczyć aktualną pogodę.</p></noscript>
             <p class="podpis-glowny">Dane modelowe Open-Meteo. Wiatr na wysokości 10 m; ocena warunków jest orientacyjna.</p>
-            <a class="link-kolumny" href="mapa-pogoda.html#pogoda-tytul">Porównaj wszystkie miasta <span aria-hidden="true">→</span></a>
+            <a class="link-kolumny" href="pogoda.html">Zobacz pogodę w miastach <span aria-hidden="true">→</span></a>
         </section>
 
         <section class="kolumna kolumna-glowna" aria-labelledby="tytul-mapy-glownej">
             <p class="etykieta">OD MORZA PO GÓRY</p>
             <h2 id="tytul-mapy-glownej">Energia na mapie</h2>
             <p class="opis-kolumny">Odkryj wybrane duże instalacje OZE w Polsce. Kliknij punkt na mapie.</p>
-            <div id="mapa-glowna" class="mapa-glowna" aria-label="Interaktywna mapa wybranych instalacji energetycznych w Polsce"></div>
+            <div id="mapa-glowna" role="region" class="mapa-glowna" aria-label="Interaktywna mapa wybranych instalacji energetycznych w Polsce"></div>
             <p class="stan-glowny" id="mapa-glowna-status" role="status">Wczytywanie mapy…</p>
             <noscript><p>Włącz JavaScript, aby zobaczyć mapę.</p></noscript>
             <p class="podpis-glowny">Lokalizacje punktów są przybliżone.</p>
@@ -88,6 +90,15 @@
             </ul>
             <a class="link-kolumny" href="rodzaje.html">Poznaj wszystkie rodzaje <span aria-hidden="true">→</span></a>
         </section>
+
+        <section class="sprawdz-dom" aria-labelledby="sprawdz-dom-tytul">
+            <div>
+                <p class="etykieta">SYMULATOR PV</p>
+                <h2 id="sprawdz-dom-tytul">Sprawdź swój dom</h2>
+                <p>Jak magazyn energii wpływa na pobór prądu z sieci? Ustaw parametry i porównaj wyniki dla przykładowej doby.</p>
+            </div>
+            <a class="przycisk-link" href="symulator.html">Otwórz symulator</a>
+        </section>
     </main>
 
     <footer>
@@ -95,37 +106,14 @@
             <ul>
                 <li>Autor: Mateusz Skrobek</li>
                 <li>Przedmiot: Projektowanie serwisów WWW</li>
+                <li><a href="zrodla.html">Źródła</a></li>
             </ul>
         </div>
         <div class="copyright">&#169; 2026 EkoEnergia. Projekt edukacyjny.</div>
     </footer>
-    <script>
-        const hamburger = document.querySelector("#menu-toggle");
-        const menu = document.querySelector(".menu");
-        menu.classList.add("js-gotowe");
-        hamburger.hidden = false;
-
-        function zmienMenu() {
-            const otwarte = menu.classList.toggle("active");
-            hamburger.setAttribute("aria-expanded", String(otwarte));
-            hamburger.setAttribute("aria-label", otwarte ? "Zamknij menu" : "Otwórz menu");
-        }
-
-        hamburger.addEventListener("click", zmienMenu);
-        window.addEventListener("keydown", function (zdarzenie) {
-            if (zdarzenie.key === "Escape" && menu.classList.contains("active")) {
-                zmienMenu();
-                hamburger.focus();
-            }
-        });
-        window.addEventListener("resize", function () {
-            if (window.innerWidth > 768 && menu.classList.contains("active")) {
-                zmienMenu();
-            }
-        });
-    </script>
+    <script src="menu.js"></script>
     <script src="biblioteki/leaflet.js"></script>
-    <script src="oze-wspolne.js?v=3"></script>
-    <script src="strona-glowna.js?v=3"></script>
+    <script src="oze-wspolne.js?v=18"></script>
+    <script src="strona-glowna.js?v=18"></script>
 </body>
 </html>

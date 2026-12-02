@@ -113,3 +113,39 @@ function czasDanych(czas) {
     return `${czas.slice(8, 10)}.${czas.slice(5, 7)}.${czas.slice(0, 4)}, ${czas.slice(11, 16)}`;
 }
 
+
+function utworzMapeOZE(id) {
+    const mapa = L.map(id, {scrollWheelZoom: false, zoomControl: false});
+    L.control.zoom({zoomInTitle: "Przybliż mapę", zoomOutTitle: "Oddal mapę"}).addTo(mapa);
+    return mapa;
+}
+
+function dodajPodkladOZE(mapa) {
+    const podklad = mapa.createPane("zarys");
+    podklad.style.zIndex = "160";
+    podklad.style.pointerEvents = "none";
+    podklad.setAttribute("aria-hidden", "true");
+    const obrys = [[54.86,18.32],[54.74,18.43],[54.60,18.81],[54.39,18.66],[54.36,19.11],[54.44,19.63],[54.35,19.80],[54.33,22.82],[54.14,23.49],[53.92,23.50],[53.55,23.75],[53.13,23.86],[52.89,23.92],[52.67,23.90],[52.43,23.38],[52.29,23.18],[52.07,23.66],[51.63,23.54],[51.32,23.62],[50.89,24.13],[50.48,24.05],[50.30,23.77],[49.99,23.14],[49.52,22.71],[49.07,22.87],[49.18,22.54],[49.08,22.38],[49.37,21.82],[49.43,21.27],[49.33,20.96],[49.42,20.78],[49.40,20.39],[49.18,20.08],[49.23,19.76],[49.57,19.54],[49.41,19.27],[49.50,18.97],[49.52,18.84],[49.91,18.58],[50.04,18.09],[49.98,17.83],[50.30,17.72],[50.25,17.41],[50.43,16.91],[50.10,16.70],[50.22,16.55],[50.37,16.47],[50.53,16.23],[50.61,16.33],[50.68,16.12],[50.73,15.74],[50.82,15.36],[50.88,14.82],[51.07,15.00],[51.36,14.96],[51.55,14.74],[51.81,14.65],[52.07,14.74],[52.22,14.69],[52.38,14.55],[52.56,14.61],[52.78,14.15],[52.84,14.14],[53.08,14.37],[53.29,14.43],[53.49,14.35],[53.65,14.29],[53.87,14.21],[53.92,14.23],[54.05,14.75],[54.15,15.35],[54.22,15.74],[54.37,16.28],[54.54,16.55],[54.60,16.85],[54.73,17.32],[54.79,17.83]];
+    L.polygon(obrys, {pane: "zarys", color: "#739c8c", weight: 1.3, fillColor: "#dfecdf", fillOpacity: 1, interactive: false}).addTo(mapa);
+    const warstwa = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(mapa);
+    let opis;
+    warstwa.on("tileerror", () => {
+        if (opis) return;
+        opis = L.control({position: "bottomleft"});
+        opis.onAdd = () => {
+            const el = L.DomUtil.create("span", "status-kafelkow");
+            el.textContent = "Niepełne tło mapy · orientacyjny zarys";
+            return el;
+        };
+        opis.addTo(mapa);
+    });
+    warstwa.on("load", () => {
+        if (opis && !mapa.getContainer().querySelector(".leaflet-tile:not(.leaflet-tile-loaded)")) {
+            mapa.removeControl(opis);
+            opis = null;
+        }
+    });
+}

@@ -95,7 +95,7 @@ function pokazWykresMocy(obiekty, pokazObiekt) {
     status.textContent = "";
 }
 
-pokazWykresEnergii();
+if (document.querySelector("#tabela-stala")) pokazWykresEnergii();
 
 function symulujDobePV(moc, popyt, pojemnosc, dzien, profil) {
     const zima = dzien === "zima";
@@ -149,16 +149,16 @@ function uruchomSymulatorPV() {
         const canvas = el("wykres");
         if (typeof Chart === "undefined") { canvas.parentElement.hidden = true; return; }
         const serie = [
-            ["Prosto z paneli", "wprost", "#518577"], ["Z magazynu", "rozladuj", "#465e8c"],
-            ["Z sieci", "zakup", "#c78a68"], ["Produkcja PV", "pv", "#a97007"]
+            ["Prosto z paneli", "wprost", "#316b5b"], ["Z magazynu", "rozladuj", "#465e8c"],
+            ["Z sieci", "zakup", "#ad613b"], ["Produkcja PV", "pv", "#83600a"]
         ];
         if (!wykres) {
             wykres = new Chart(canvas, {
                 type: "bar",
                 data: {labels: dane.map((_, h) => godzina(h)), datasets: serie.map(([label, klucz, kolor], i) => ({
                     label, type: i === 3 ? "line" : "bar", order: i === 3 ? 0 : 1, stack: i === 3 ? "pv" : "dom",
-                    data: dane.map(d => d[klucz]), backgroundColor: kolor, borderColor: kolor,
-                    borderWidth: i === 3 ? 2.5 : 0, pointRadius: 0, pointHoverRadius: 3
+                    data: dane.map(d => d[klucz]), backgroundColor: kolor, borderColor: i === 3 ? kolor : "#ffffff",
+                    borderWidth: i === 3 ? 3 : 1, borderSkipped: false, borderDash: i === 3 ? [6, 3] : [], pointRadius: 0, pointHoverRadius: 3
                 }))},
                 options: {
                     responsive: true, maintainAspectRatio: false, animation: false, locale: "pl-PL",
@@ -213,4 +213,4 @@ function uruchomSymulatorPV() {
     przelicz();
 }
 
-uruchomSymulatorPV();
+if (document.querySelector("#pv-moc")) uruchomSymulatorPV();

@@ -354,7 +354,7 @@ footer {
     align-items: flex-end;
     min-height: clamp(150px, 20vw, 230px);
     background-color: #6b8c78;
-    background-image: linear-gradient(90deg, rgba(20, 49, 40, 0.68), rgba(20, 49, 40, 0.12) 48%, transparent 75%), url("images/baner-oze.jpg");
+    background-image: linear-gradient(90deg, rgba(20, 49, 40, 0.68), rgba(20, 49, 40, 0.12) 48%, transparent 75%), url("images/baner-oze.webp");
     background-position: center, center 55%;
     background-size: cover;
 }
@@ -536,10 +536,10 @@ footer {
     transform: rotate(45deg);
 }
 
-.znacznik--slonce, .kropka.slonce { background: #aa6807; }
+.znacznik--slonce, .kropka.slonce { background: #965a05; }
 .znacznik--wiatr, .kropka.wiatr { background: #257b83; }
 .znacznik--woda, .kropka.woda { background: #3b66a0; }
-.znacznik--biomasa, .kropka.biomasa { background: #60813b; }
+.znacznik--biomasa, .kropka.biomasa { background: #496528; }
 .znacznik--biogaz, .kropka.biogaz { background: #78508b; }
 .znacznik--geotermia, .kropka.geotermia { background: #a55845; }
 
@@ -1011,8 +1011,8 @@ footer {
 .znak-slonce { color: #90620c; background: #fff2d2; }
 .znak-wiatr { color: #27747b; background: #e1f2f1; }
 .znak-woda { color: #416a9b; background: #e8f1fa; }
-.znak-geotermia { color: #a55845; background: #faeae3; }
-.znak-biomasa { color: #64803b; background: #edf3e1; }
+.znak-geotermia { color: #894334; background: #faeae3; }
+.znak-biomasa { color: #485c48; background: #edf3e1; }
 .znak-biogaz { color: #78508b; background: #f1eaf6; }
 
 .strzalka {
@@ -1280,8 +1280,8 @@ footer {
 .pv-legenda { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 4px 0 13px; color: #3c5549; font-size: .88rem; }
 .pv-legenda span { display: inline-flex; align-items: center; gap: 5px; }
 .pv-legenda i { display: inline-block; width: 11px; height: 9px; border-radius: 2px; }
-.pv-direct { background: #518577; } .pv-mag { background: #465e8c; } .pv-grid { background: #c78a68; }
-.pv-legenda .pv-line { height: 3px; width: 14px; background: #a97007; }
+.pv-direct { background: #316b5b; } .pv-mag { background: #465e8c; } .pv-grid { background: #ad613b; }
+.pv-legenda .pv-line { height: 3px; width: 14px; background: #83600a; }
 .pv-godzina { padding: 12px 14px; background: #f0f4fa; border-left: 3px solid #536b94; border-radius: 0 7px 7px 0; }
 .pv-godzina div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
 .pv-godzina output { font-weight: 700; color: #324964; font-variant-numeric: tabular-nums; }
@@ -1296,4 +1296,146 @@ footer {
     .pv-lab { flex-direction: column; align-items: stretch; }
     .pv-ustawienia, .pv-panel { flex: none; width: 100%; }
     .pv-panel { padding-top: 2px; }
+}
+
+.pomin { position: fixed; left: 1rem; top: .75rem; z-index: 2000; transform: translateY(-180%); color: white; background: #174b3d; padding: .6rem 1rem; border-radius: .25rem; }
+.pomin:focus { transform: none; }
+:where(a, button, input, select, summary, [tabindex="0"]):focus-visible { outline: 3px solid #126c96; outline-offset: 3px; }
+main:focus { outline: none; }
+.wejscie-symulator { display: inline-block; margin-top: .55rem; color: #185848; font-weight: bold; text-underline-offset: .18em; }
+#ponow-pogode { align-self: flex-start; margin-bottom: .6rem; }
+
+.leaflet-container.mapa, .leaflet-container.mapa-glowna { background-color: #eef4f3; }
+.status-kafelkow { display: block; padding: 1px 4px; max-width: 16em; color: #29473d; background: #fffffff2; font: 11px/1.35 Arial, sans-serif; }
+
+body { background:#f2f6f1; color:#25362e; }
+.content { width:min(1200px, 90%); }
+header { background:#f8fbf8; border-top:5px solid #236441; padding:16px 0; }
+.logo { color:#1e5d3b; font-size:clamp(1.7rem,2.7vw,2.3rem); }
+header p { color:#4f6257; margin:0; }
+.baner-krajobraz { min-height:clamp(190px,24vw,300px); background-image:linear-gradient(90deg,rgba(8,38,24,.8),rgba(8,38,24,.2) 65%),url("images/baner-oze.webp"); }
+.baner-krajobraz-tresc p { font-size:clamp(1.7rem,3vw,2.5rem); }
+nav { background:#173d29; border:0; box-shadow:0 3px 12px #112c1c24; }
+nav ul { gap:8px; padding:9px 0; }
+nav a { color:#f4faf2; padding:9px 14px; border:1px solid #ffffff35; border-radius:6px; background:#ffffff0b; }
+nav a[aria-current="page"] { border-color:#8ecf98; background:#2b7c42; }
+nav a:focus-visible { outline-color:#ffffff; }
+#menu-toggle:not([hidden]) { background:#2a7040; border-color:#a1c8a9; }
+@media(hover:hover) { nav a:hover { background:#397c4b; color:#fff; } }
+.banner { border:0; border-left:5px solid #8ccf8d; border-radius:9px; background:linear-gradient(110deg,#27783d,#185632); color:white; box-shadow:0 7px 20px #163c2122; padding:clamp(22px,3vw,34px); }
+.banner .etykieta, .banner a { color:#e4ffde; }
+.kolumna, .tekst, .panel-mapy, .panel-pogody, .panel-obiektow, .spis-tresci { border:1px solid #d6e5d8; border-radius:10px; box-shadow:0 4px 16px #27452c12; }
+.kolumna-glowna { border-top:4px solid #4a9b5b; }
+.kolumna h2, .panel-mapy h2, .panel-obiektow h2, .panel-pogody h2, .tekst h2 { color:#255f38; }
+.filtry-mapy { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+.filtry-mapy .wybor-filtra { flex:1 1 190px; }
+.filtry-mapy input { min-height:44px; width:100%; padding:8px 12px; border:1px solid #9db9a5; border-radius:6px; background:white; color:#203b2a; font:inherit; }
+#szukaj-instalacji:focus-visible { outline:3px solid #126c96; outline-offset:3px; }
+@media(max-width:768px) {
+  nav ul { align-items:stretch; gap:4px; padding:0 0 10px; }
+  nav a { text-align:left; padding:12px 16px; }
+  .filtry-mapy { width:100%; }
+}
+
+.galeria-oze { background:#fff; border:1px solid #d6e5d8; border-radius:10px; padding:clamp(18px,3vw,28px); box-shadow:0 4px 16px #27452c12; }
+.galeria-oze h2 { color:#255f38; }
+.galeria-siatka { display:flex; flex-wrap:wrap; gap:12px; }
+.galeria-zdjecie { flex:1 1 160px; min-width:0; max-width:220px; overflow:hidden; border:1px solid #c8ddcb; border-radius:7px; color:#205c36; background:#f7fbf7; font:inherit; font-weight:bold; text-align:left; cursor:pointer; }
+.galeria-zdjecie img { width:100%; aspect-ratio: 4 / 3; object-fit:cover; display:block; }
+.galeria-zdjecie span { display:block; padding:9px 10px; }
+.galeria-zdjecie:hover { box-shadow:0 3px 12px #245e3533; }
+#podglad-zdjecia { width:min(760px,92vw); max-height:90vh; margin:auto; border:0; border-radius:10px; box-shadow:0 20px 70px #0005; color:#203b2a; }
+#podglad-zdjecia::backdrop { background:#10251cbd; }
+.galeria-modal { padding:18px; }
+.galeria-modal-naglowek { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.galeria-modal-naglowek h3 { margin:0 0 12px; font-size:1.3rem; }
+#zamknij-podglad { border:0; background:#e9f4e9; color:#1e5534; border-radius:5px; font-size:1.7rem; width:44px; height:44px; cursor:pointer; }
+#duze-zdjecie { display:block; width:100%; max-height:63vh; object-fit:contain; border-radius:5px; }
+#galeria-opis { display:inline-block; padding:12px 0 2px; font-weight:bold; }
+@media(max-width:500px) { .galeria-zdjecie { flex-basis:calc(50% - 6px); } }
+
+
+.wybor-filtra select,
+.pv-ustawienia input,
+.pv-ustawienia select,
+.filtry-mapy input {
+    border-color: #4b6c58;
+}
+
+.pv-ustawienia input[aria-invalid="true"] {
+    border-color: #9e3a24;
+}
+
+.filtry-mapy input::placeholder {
+    color: #52665a;
+    opacity: 1;
+}
+
+#menu-toggle:focus-visible,
+nav a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.pv-lab :is(input, select):focus-visible,
+.wybor-obiektu:focus-visible {
+    outline: 3px solid #126c96;
+    outline-offset: 2px;
+}
+
+.baner-krajobraz-tresc span {
+    display: inline-block;
+    padding: 3px 8px;
+    background: #153c28;
+    border-radius: 4px;
+    color: #ffffff;
+    text-shadow: none;
+}
+
+.baner-krajobraz-tresc p {
+    width: fit-content;
+    padding: 8px 12px;
+    background: #153c28;
+    border-radius: 5px;
+    color: #ffffff;
+    text-shadow: none;
+}
+
+.skrot-rodzajow a strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+main.strona-glowna > .sprawdz-dom { flex: 1 1 100%; }
+.sprawdz-dom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; padding:clamp(20px,3vw,30px); border:1px solid #b8d5be; border-radius:10px; background:#e9f4e9; }
+.sprawdz-dom > div { flex:1 1 400px; }
+.sprawdz-dom .etykieta { margin:0 0 4px; }
+.sprawdz-dom h2 { margin:0 0 6px; color:#255f38; }
+.sprawdz-dom p:last-child { margin:0; max-width:760px; }
+.mapa-uklad { display:flex; flex-wrap:wrap; gap:18px; align-items:stretch; }
+.mapa-obraz { min-width:0; flex:2 1 520px; }
+.mapa-szczegoly { flex:1 1 290px; min-width:0; }
+.mapa-szczegoly > h3 { margin:0 0 10px; font-size:1.05rem; }
+#szczegoly-wybranego h4 { margin:0 0 5px; font-size:1.1rem; color:#255f38; }
+#szczegoly-wybranego p { margin:0 0 8px; }
+.mapa-szczegoly .karta-obiektu h4 { margin:12px 0 4px; }
+.mapa-szczegoly .prognoza-obiektu { min-width:340px; }
+.przycisk-polska { margin-top:14px; min-height:44px; padding:9px 14px; border:1px solid #205b40; border-radius:6px; background:#205b40; color:white; font:inherit; font-weight:bold; cursor:pointer; }
+.przycisk-polska:hover { background:#173f2d; }
+.wybor-obiektow { flex:1 1 100%; }
+.lista-instalacji { max-height:330px; }
+.pv-wyjasnienie { margin:8px 0; color:#354f40; }
+.plusy-i-ograniczenia { display:flex; flex-wrap:wrap; gap:12px; max-width:760px; margin:20px auto 0; }
+.plusy-i-ograniczenia > div { flex:1 1 240px; padding:14px 16px; border:1px solid #c8dfcc; border-radius:8px; background:#f1f8f2; }
+.plusy-i-ograniczenia > div + div { background:#f4f6f1; border-color:#d0dbcf; }
+.plusy-i-ograniczenia h3 { margin:0 0 5px; color:#255f38; }
+.plusy-i-ograniczenia p { margin:0; }
+.kontekst-zdjecia { display:flex; flex-wrap:wrap; gap:12px; max-width:760px; margin:18px auto 0; }
+.kontekst-zdjecia figure { flex:1 1 160px; min-width:0; color:#405c4c; font-size:.9rem; }
+.kontekst-zdjecia img { width:100%; display:block; aspect-ratio:4/3; object-fit:cover; border-radius:6px; }
+.kontekst-zdjecia figcaption { margin-top:4px; }
+@media(max-width:768px) {
+    .mapa-uklad { flex-direction:column; }
+    .mapa-obraz, .mapa-szczegoly { flex:none; width:100%; }
+    .sprawdz-dom .przycisk-link { width:100%; }
 }

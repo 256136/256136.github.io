@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Mateusz Skrobek">
-    <meta name="description" content="Podstawowe technologie OZE, ich zasada działania i przykłady zastosowań.">
-    <meta name="keywords" content="OZE, energia słoneczna, energia wiatrowa, energia wodna, geotermia, biomasa, biogaz">
+    <meta name="description" content="Jak działają fotowoltaika, turbiny wiatrowe, elektrownie wodne, geotermia, biomasa i biogaz? Sześć technologii z przykładami i zdjęciami.">
     <title>Rodzaje odnawialnych źródeł energii | EkoEnergia</title>
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://256136.github.io/rodzaje.html">
+    <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
+    <a class="pomin" href="#tresc">Przejdź do treści</a>
     <header>
         <div class="content">
             <a class="logo" href="index.html">EkoEnergia</a>
@@ -33,19 +35,18 @@
             </button>
             <ul class="menu" id="menu-glowne">
                 <li><a href="index.html">Strona główna</a></li>
-                <li><a href="rodzaje.html" aria-current="page">Rodzaje</a></li>
-                <li><a href="korzysci.html">Korzyści</a></li>
-                <li><a href="ograniczenia.html">Ograniczenia</a></li>
-                <li><a href="mapa-pogoda.html">Mapa i pogoda</a></li>
-                <li><a href="zrodla.html">Źródła</a></li>
+                <li><a href="rodzaje.html" aria-current="page">Rodzaje OZE</a></li>
+                <li><a href="mapa-pogoda.html">Mapa elektrowni</a></li>
+                <li><a href="pogoda.html">Pogoda</a></li>
+                <li><a href="symulator.html">Symulator PV</a></li>
             </ul>
         </div>
     </nav>
 
-    <main class="content">
+    <main id="tresc" tabindex="-1" class="content">
         <div class="banner">
             <h1>Rodzaje odnawialnych źródeł energii</h1>
-            <p>Podstawowe technologie OZE, ich zasada działania i przykłady zastosowań.</p>
+            <p>Poznaj działanie, korzyści i ograniczenia sześciu źródeł energii.</p>
         </div>
 
         <section class="spis-tresci" aria-label="Rodzaje energii">
@@ -60,69 +61,103 @@
             </ul>
         </section>
 
+        <section class="galeria-oze" aria-labelledby="galeria-tytul">
+            <h2 id="galeria-tytul">Galeria źródeł energii</h2>
+            <p>Wybierz zdjęcie, aby zobaczyć je w powiększeniu lub przejść do opisu.</p>
+            <div class="galeria-siatka">
+                <button type="button" class="galeria-zdjecie" data-opis="Słoneczna"><img src="images/energia-sloneczna.webp" alt="Panele fotowoltaiczne w słońcu" width="800" height="600" loading="lazy"><span>Słoneczna</span></button>
+                <button type="button" class="galeria-zdjecie" data-opis="Wiatrowa"><img src="images/energia-wiatrowa.webp" alt="Turbiny wiatrowe" width="800" height="600" loading="lazy"><span>Wiatrowa</span></button>
+                <button type="button" class="galeria-zdjecie" data-opis="Wodna"><img src="images/energia-wodna.webp" alt="Zapora wodna" width="800" height="600" loading="lazy"><span>Wodna</span></button>
+                <button type="button" class="galeria-zdjecie" data-opis="Geotermalna"><img src="images/energia-geotermalna.webp" alt="Instalacja geotermalna" width="800" height="600" loading="lazy"><span>Geotermalna</span></button>
+                <button type="button" class="galeria-zdjecie" data-opis="Biomasa"><img src="images/energia-biomasa.webp" alt="Zrębki drzewne" width="800" height="600" loading="lazy"><span>Biomasa</span></button>
+                <button type="button" class="galeria-zdjecie" data-opis="Biogaz"><img src="images/energia-biogaz.webp" alt="Biogazownia" width="800" height="600" loading="lazy"><span>Biogaz</span></button>
+            </div>
+            <dialog id="podglad-zdjecia" aria-labelledby="podglad-tytul">
+                <div class="galeria-modal">
+                    <div class="galeria-modal-naglowek"><h3 id="podglad-tytul"></h3><button type="button" id="zamknij-podglad" aria-label="Zamknij podgląd zdjęcia">×</button></div>
+                    <img id="duze-zdjecie" src="images/energia-sloneczna.webp" alt="Panele fotowoltaiczne w słońcu" width="800" height="600">
+                    <a id="galeria-opis" href="#slonce">Przejdź do opisu</a>
+                </div>
+            </dialog>
+        </section>
+
         <section class="tekst" id="slonce">
             <h2>Energia słoneczna</h2>
             <figure class="fotografia">
-                <img class="zdjecie-energii" src="images/energia-sloneczna.png" alt="Panele fotowoltaiczne oświetlone promieniami słońca" width="840" height="480">
+                <img class="zdjecie-energii" src="images/energia-sloneczna.webp" alt="Panele fotowoltaiczne oświetlone promieniami słońca" width="840" height="480">
             </figure>
             <p>Panele fotowoltaiczne zamieniają światło słoneczne na prąd stały. Falownik przekształca go
                 w prąd przemienny, z którego korzystają domowe urządzenia.</p>
             <p>Wyprodukowaną energię można zużyć na miejscu, zmagazynować lub przekazać do sieci energetycznej.</p>
+            <div class="plusy-i-ograniczenia"><div><h3>Korzyści</h3><p>Prąd można wytwarzać blisko odbiorcy, bez spalania paliwa podczas pracy paneli.</p></div><div><h3>Ograniczenia</h3><p>Produkcja zależy od nasłonecznienia i ustaje nocą. Wytworzenie oraz zagospodarowanie paneli wymaga surowców.</p></div></div>
         </section>
 
         <section class="tekst" id="wiatr">
             <h2>Energia wiatrowa</h2>
             <figure class="fotografia">
-                <img class="zdjecie-energii" src="images/energia-wiatrowa.png" alt="Turbiny wiatrowe na otwartym terenie" width="1200" height="800">
+                <img class="zdjecie-energii" loading="lazy" src="images/energia-wiatrowa.webp" alt="Turbiny wiatrowe na otwartym terenie" width="1200" height="800">
             </figure>
             <p>Ruch powietrza powoduje obrót wirnika turbiny. Generator przekształca energię mechaniczną w elektryczną.
                 Pojedyncze turbiny mogą tworzyć większe zespoły, nazywane farmami wiatrowymi.</p>
-            <p>Przy zbyt słabym wietrze turbina nie produkuje energii. Przy bardzo silnym wietrze może zostać zatrzymana,
-                aby zapobiec uszkodzeniu urządzenia.</p>
+            <div class="plusy-i-ograniczenia"><div><h3>Korzyści</h3><p>Turbiny produkują prąd bez spalania paliwa podczas pracy.</p></div><div><h3>Ograniczenia</h3><p>Praca zależy od wiatru. Instalacje mogą wpływać na krajobraz, mieszkańców, ptaki i nietoperze.</p></div></div>
         </section>
 
         <section class="tekst" id="woda">
             <h2>Energia wodna</h2>
             <figure class="fotografia">
-                <img class="zdjecie-energii" src="images/energia-wodna.png" alt="Zapora z przepływającą wodą" width="921" height="553">
+                <img class="zdjecie-energii" loading="lazy" src="images/energia-wodna.webp" alt="Zapora z przepływającą wodą" width="921" height="553">
             </figure>
             <p>Elektrownia wodna wykorzystuje przepływ wody do napędzania turbiny.
                 Produkcja energii zależy od ilości przepływającej wody oraz różnicy jej poziomów.</p>
             <p>Elektrownie przepływowe korzystają z bieżącego przepływu rzeki. Elektrownie zbiornikowe gromadzą wodę,
                 co pozwala w pewnym zakresie regulować moment i wielkość produkcji.</p>
+            <div class="plusy-i-ograniczenia"><div><h3>Korzyści</h3><p>Elektrownie zbiornikowe mogą w pewnym zakresie regulować czas produkcji.</p></div><div><h3>Ograniczenia</h3><p>Wydajność zależy od dostępności wody, a zapory mogą zmieniać warunki w rzece i utrudniać migrację ryb.</p></div></div>
         </section>
 
         <section class="tekst" id="geotermia">
             <h2>Energia geotermalna</h2>
             <figure class="fotografia">
-                <img class="zdjecie-energii" src="images/energia-geotermalna.jpg" alt="Elektrownia geotermalna" width="1280" height="853" loading="lazy">
+                <img class="zdjecie-energii" src="images/energia-geotermalna.webp" alt="Elektrownia geotermalna" width="1280" height="853" loading="lazy">
             </figure>
             <p>Geotermia wykorzystuje ciepło zgromadzone we wnętrzu Ziemi.
                 Gorące wody podziemne mogą dostarczać ciepło do budynków przez sieci ciepłownicze.</p>
             <p>Przy odpowiednio wysokiej temperaturze zasobów można również wytwarzać energię elektryczną.
                 Możliwość wykorzystania geotermii zależy od warunków geologicznych danego obszaru.</p>
+            <div class="plusy-i-ograniczenia"><div><h3>Korzyści</h3><p>Ciepło podziemne może zasilać budynki i ograniczać zużycie paliw kopalnych.</p></div><div><h3>Ograniczenia</h3><p>Wykorzystanie zależy od zasobów geologicznych. Rozpoznanie i wykonanie odwiertów są kosztowne.</p></div></div>
         </section>
 
         <section class="tekst" id="biomasa">
             <h2>Biomasa</h2>
             <figure class="fotografia">
-                <img class="zdjecie-energii" src="images/energia-biomasa.jpg?v=10" alt="Zrębki drzewne trzymane w dłoniach" width="960" height="746" loading="lazy">
+                <img class="zdjecie-energii" src="images/energia-biomasa.webp?v=10" alt="Zrębki drzewne trzymane w dłoniach" width="960" height="746" loading="lazy">
             </figure>
             <p>Biomasa to materia pochodzenia biologicznego wykorzystywana jako surowiec energetyczny.
                 Przykładami są drewno, słoma i pozostałości z przetwórstwa roślin.</p>
-            <p>Może być używana do wytwarzania ciepła, energii elektrycznej i biopaliw.
-                Jej spalanie powoduje emisje, a wpływ na środowisko zależy także od sposobu pozyskania surowca.</p>
+            <p>Może być używana do wytwarzania ciepła, energii elektrycznej i biopaliw.</p>
+            <div class="plusy-i-ograniczenia"><div><h3>Korzyści</h3><p>Pozwala odzyskać energię z niektórych pozostałości roślinnych.</p></div><div><h3>Ograniczenia</h3><p>Spalanie powoduje emisje, a sposób pozyskania surowca może wpływać na lasy i grunty.</p></div></div>
         </section>
 
         <section class="tekst" id="biogaz">
             <h2>Biogaz</h2>
             <figure class="fotografia">
-                <img class="zdjecie-energii" src="images/energia-biogaz.jpg?v=10" alt="Zbiorniki i instalacje biogazowni" width="1280" height="853" loading="lazy">
+                <img class="zdjecie-energii" src="images/energia-biogaz.webp?v=10" alt="Zbiorniki i instalacje biogazowni" width="1280" height="853" loading="lazy">
             </figure>
             <p>Biogaz powstaje podczas rozkładu materii organicznej bez dostępu tlenu.
                 W biogazowniach można przetwarzać na przykład odpady spożywcze i pozostałości z produkcji rolniczej.</p>
             <p>Zawarty w biogazie metan jest paliwem wykorzystywanym do produkcji prądu i ciepła.
                 Biogaz stanowi jeden ze sposobów energetycznego wykorzystania biomasy.</p>
+            <div class="plusy-i-ograniczenia"><div><h3>Korzyści</h3><p>Może wykorzystać odpady spożywcze i pozostałości rolnicze do produkcji prądu i ciepła.</p></div><div><h3>Ograniczenia</h3><p>Wymaga regularnych dostaw odpowiednich surowców oraz właściwego prowadzenia instalacji.</p></div></div>
+        </section>
+        <section class="tekst" id="szerszy-kontekst">
+            <h2>OZE w systemie energetycznym</h2>
+            <p>Instalacje słoneczne, wiatrowe i wodne nie spalają paliwa podczas produkcji prądu. Ich wpływ na środowisko warto oceniać w całym cyklu życia: od produkcji urządzeń po zagospodarowanie ich po zużyciu.</p>
+            <p>Produkcja części OZE zmienia się w czasie. Sieć, elastyczne źródła, magazyny energii i dostosowanie zużycia pomagają bilansować zapotrzebowanie. Każda inwestycja wymaga też dobrania lokalizacji i poniesienia kosztów budowy oraz przyłączenia.</p>
+            <div class="kontekst-zdjecia">
+                <figure><img src="images/korzysci-wiatr.webp" alt="Turbiny wiatrowe na polu" width="940" height="627" loading="lazy"><figcaption>Energia wiatru</figcaption></figure>
+                <figure><img src="images/korzysci-dom.webp" alt="Panele fotowoltaiczne na dachu domu" width="1280" height="853" loading="lazy"><figcaption>Produkcja blisko odbiorcy</figcaption></figure>
+                <figure><img src="images/ograniczenia-pogoda.webp" alt="Turbiny wiatrowe pod zachmurzonym niebem" width="1280" height="853" loading="lazy"><figcaption>Zmienne warunki</figcaption></figure>
+                <figure><img src="images/ograniczenia-magazyn.webp" alt="Kontenerowy magazyn energii" width="1280" height="960" loading="lazy"><figcaption>Magazynowanie energii</figcaption></figure>
+            </div>
         </section>
     </main>
 
@@ -131,34 +166,12 @@
             <ul>
                 <li>Autor: Mateusz Skrobek</li>
                 <li>Przedmiot: Projektowanie serwisów WWW</li>
+                <li><a href="zrodla.html">Źródła</a></li>
             </ul>
         </div>
         <div class="copyright">&#169; 2026 EkoEnergia. Projekt edukacyjny.</div>
     </footer>
-    <script>
-        const hamburger = document.querySelector("#menu-toggle");
-        const menu = document.querySelector(".menu");
-        menu.classList.add("js-gotowe");
-        hamburger.hidden = false;
-
-        function zmienMenu() {
-            const otwarte = menu.classList.toggle("active");
-            hamburger.setAttribute("aria-expanded", String(otwarte));
-            hamburger.setAttribute("aria-label", otwarte ? "Zamknij menu" : "Otwórz menu");
-        }
-
-        hamburger.addEventListener("click", zmienMenu);
-        window.addEventListener("keydown", function (zdarzenie) {
-            if (zdarzenie.key === "Escape" && menu.classList.contains("active")) {
-                zmienMenu();
-                hamburger.focus();
-            }
-        });
-        window.addEventListener("resize", function () {
-            if (window.innerWidth > 768 && menu.classList.contains("active")) {
-                zmienMenu();
-            }
-        });
-    </script>
+    <script src="menu.js"></script>
+    <script src="galeria.js"></script>
 </body>
 </html>

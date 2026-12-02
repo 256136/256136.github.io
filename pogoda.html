@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Mateusz Skrobek">
+    <meta name="description" content="Aktualna pogoda i ocena warunków dla energii słonecznej i wiatrowej w 18 polskich miastach.">
+    <title>Pogoda | EkoEnergia</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="canonical" href="https://256136.github.io/pogoda.html">
+    <link rel="stylesheet" href="style.css?v=21">
+    <link rel="stylesheet" href="biblioteki/leaflet.css">
+</head>
+<body>
+    <a class="pomin" href="#tresc">Przejdź do treści</a>
+    <header>
+        <div class="content">
+            <a class="logo" href="index.html">EkoEnergia</a>
+            <p>Portal edukacyjny o odnawialnych źródłach energii</p>
+        </div>
+    </header>
+
+    <div class="baner-krajobraz">
+        <div class="content baner-krajobraz-tresc">
+            <span>ENERGIA Z NATURY</span>
+            <p>Słońce, wiatr i woda<br>bliżej nas.</p>
+        </div>
+    </div>
+
+    <nav aria-label="Menu główne">
+        <div class="content">
+            <button id="menu-toggle" type="button" aria-controls="menu-glowne"
+                    aria-expanded="false" aria-label="Otwórz menu" hidden>
+                <span class="menu-ikona" aria-hidden="true">&#9776;</span>
+                <span>Menu</span>
+            </button>
+            <ul class="menu" id="menu-glowne">
+                <li><a href="index.html">Strona główna</a></li>
+                <li><a href="rodzaje.html">Rodzaje OZE</a></li>
+                <li><a href="mapa-pogoda.html">Mapa elektrowni</a></li>
+                <li><a href="pogoda.html" aria-current="page">Pogoda</a></li>
+                <li><a href="symulator.html">Symulator PV</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main id="tresc" tabindex="-1" class="content strona-mapy">
+        <div class="banner">
+            <h1>Pogoda</h1>
+            <p>Sprawdź warunki dla energii słonecznej i wiatrowej w wybranym mieście.</p>
+        </div>
+
+        <section class="panel-pogody" aria-labelledby="pogoda-tytul">
+            <div class="sekcja-naglowek">
+                <div>
+                    <p class="etykieta">AKTUALNE WARUNKI</p>
+                    <h2 id="pogoda-tytul">Pogoda w miastach</h2>
+                    <p>Wybierz miasto lub porównaj wszystkie lokalizacje.</p>
+                </div>
+                <div class="pogoda-kontrolki">
+                    <div class="wybor-filtra">
+                        <label for="wybor-miasta">Miasto</label>
+                        <select id="wybor-miasta"><option value="wszystkie">Wszystkie miasta</option></select>
+                    </div>
+                    <button class="przycisk-odswiez" id="odswiez-pogode" type="button">Odśwież pogodę</button>
+                </div>
+            </div>
+            <p class="status-pogody" id="status-pogody" role="status" aria-live="polite">Pobieranie danych pogodowych…</p>
+            <p class="drobny-tekst">Dane modelowe Open-Meteo. Wiatr na wysokości 10 m; ocena warunków jest orientacyjna.</p>
+            <div class="miasta" id="miasta"></div>
+            <noscript><p>Włącz JavaScript, aby pobrać aktualną pogodę.</p></noscript>
+        </section>
+    </main>
+
+    <footer>
+        <div class="content footer-content">
+            <ul>
+                <li>Autor: Mateusz Skrobek</li>
+                <li>Przedmiot: Projektowanie serwisów WWW</li>
+                <li><a href="zrodla.html">Źródła</a></li>
+            </ul>
+        </div>
+        <div class="copyright">&#169; 2026 EkoEnergia. Projekt edukacyjny.</div>
+    </footer>
+    <script src="menu.js"></script>
+    <script src="oze-wspolne.js?v=18"></script>
+    <script src="pogoda.js?v=1"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@ const wyborMiastaGlownej = document.querySelector("#miasto-glowna");
 const statusPogodyGlownej = document.querySelector("#pogoda-glowna-status");
 const kartaPogodyGlownej = document.querySelector("#pogoda-glowna-karta");
 const statusMapyGlownej = document.querySelector("#mapa-glowna-status");
+const ponowPogode = document.querySelector("#ponow-pogode");
 let ostatniePobranieGlownej = 0;
 let kontrolerPogodyGlownej = null;
 
@@ -39,6 +40,7 @@ async function pobierzPogodeGlownej() {
     const kontroler = new AbortController();
     kontrolerPogodyGlownej = kontroler;
     const limit = window.setTimeout(function () { kontroler.abort(); }, 15000);
+    ponowPogode.hidden = true;
     kartaPogodyGlownej.innerHTML = "";
     statusPogodyGlownej.textContent = "Pobieranie aktualnej pogody…";
     const parametry = new URLSearchParams({
@@ -58,13 +60,15 @@ async function pobierzPogodeGlownej() {
         statusPogodyGlownej.textContent = "Aktualizacja co 15 minut";
     } catch (blad) {
         if (numerPobrania !== ostatniePobranieGlownej) return;
-        statusPogodyGlownej.textContent = "Nie udało się pobrać pogody. Sprawdź połączenie i odśwież stronę.";
+        statusPogodyGlownej.textContent = "Nie udało się pobrać pogody dla miasta: " + miasto.nazwa + ".";
+        ponowPogode.hidden = false;
     } finally {
         window.clearTimeout(limit);
         if (numerPobrania === ostatniePobranieGlownej) kontrolerPogodyGlownej = null;
     }
 }
 
+ponowPogode.addEventListener("click", pobierzPogodeGlownej);
 wyborMiastaGlownej.addEventListener("change", pobierzPogodeGlownej);
 pobierzPogodeGlownej();
 window.setInterval(pobierzPogodeGlownej, 15 * 60 * 1000);
@@ -74,12 +78,9 @@ async function wczytajMapeGlownej() {
     if (typeof L === "undefined") throw new Error("Brak biblioteki mapy");
     const obiekty = await pobierzObiekty();
     const literyGlownej = {slonce: "S", wiatr: "W", woda: "H", biomasa: "B", biogaz: "G", geotermia: "T"};
-    const mapaGlownej = L.map("mapa-glowna", {scrollWheelZoom: false}).setView([52.2, 19], 5);
+    const mapaGlownej = utworzMapeOZE("mapa-glowna").setView([52.2, 19], 5);
     mapaGlownej.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(mapaGlownej);
+    dodajPodkladOZE(mapaGlownej);
     obiekty.forEach(function (obiekt) {
         const ikona = L.divIcon({
             className: "ikona-mapy",
@@ -88,10 +89,12 @@ async function wczytajMapeGlownej() {
             iconAnchor: [4, 22],
             popupAnchor: [8, -20]
         });
-        L.marker([obiekt.lat, obiekt.lon], {icon: ikona, title: obiekt.nazwa, alt: obiekt.nazwa, keyboard: true})
-            .bindPopup(`<strong>${obiekt.nazwa}</strong><p>${obiekt.etykieta}<br>${obiekt.miejsce}</p><p>${obiekt.moc}</p><a href="mapa-pogoda.html#mapa-tytul">Zobacz pełną mapę</a>`)
+        const znacznik = L.marker([obiekt.lat, obiekt.lon], {icon: ikona, title: obiekt.nazwa, alt: obiekt.nazwa, keyboard: true})
+            .bindPopup(`<strong>${obiekt.nazwa}</strong><p>${obiekt.etykieta}<br>${obiekt.miejsce}</p><p>${obiekt.moc}</p><a href="mapa-pogoda.html?obiekt=${obiekt.id}#mapa-tytul">Otwórz obiekt na pełnej mapie</a>`)
             .addTo(mapaGlownej);
+        znacznik.getElement().setAttribute("aria-label", obiekt.nazwa);
     });
+    mapaGlownej.fitBounds(obiekty.map(o => [o.lat, o.lon]), {padding: [16, 16], maxZoom: 6, animate: false});
     statusMapyGlownej.textContent = `Wybrane obiekty: ${obiekty.length}.`;
 } catch (blad) {
     document.querySelector("#mapa-glowna").hidden = true;

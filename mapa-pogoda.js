@@ -1,5 +1,6 @@
 const litery = {slonce: "S", wiatr: "W", woda: "H", biomasa: "B", biogaz: "G", geotermia: "T"};
 const filtrEnergii = document.querySelector("#filtr-energii");
+const szukajInstalacji = document.querySelector("#szukaj-instalacji");
 const statusMapy = document.querySelector("#status-mapy");
 let obiekty = [];
 let mapa;
@@ -11,7 +12,9 @@ const pokazNaMapie = document.querySelector("#pokaz-na-mapie");
 
 function pasujaceObiekty() {
     return obiekty.filter(function (obiekt) {
-        return filtrEnergii.value === "wszystkie" || obiekt.rodzaj === filtrEnergii.value || (obiekt.inneRodzaje || []).includes(filtrEnergii.value);
+        const tekst = `${obiekt.nazwa} ${obiekt.miejsce} ${obiekt.etykieta}`.toLocaleLowerCase("pl");
+        const pasuje = tekst.includes(szukajInstalacji.value.trim().toLocaleLowerCase("pl"));
+        return pasuje && (filtrEnergii.value === "wszystkie" || obiekt.rodzaj === filtrEnergii.value || (obiekt.inneRodzaje || []).includes(filtrEnergii.value));
     });
 }
 
@@ -20,7 +23,9 @@ function aktualizujMape() {
     if (!mapa || !warstwaObiektow) return;
     warstwaObiektow.clearLayers();
     znaczniki.clear();
-    widoczne.forEach(function (obiekt) {
+    const geojson = {type: "FeatureCollection", features: widoczne.map(obiekt => ({type: "Feature", geometry: {type: "Point", coordinates: [obiekt.lon, obiekt.lat]}, properties: {id: obiekt.id}}))};
+    L.geoJSON(geojson, {pointToLayer: function (feature, latlng) {
+        const obiekt = obiekty.find(o => o.id === feature.properties.id);
         const ikona = L.divIcon({
             className: "ikona-mapy",
             html: `<span class="znacznik znacznik--${obiekt.rodzaj}"><span>${litery[obiekt.rodzaj]}</span></span>`,
@@ -28,12 +33,13 @@ function aktualizujMape() {
             iconAnchor: [4, 27],
             popupAnchor: [11, -24]
         });
-        const znacznik = L.marker([obiekt.lat, obiekt.lon], {icon: ikona, title: obiekt.nazwa, alt: obiekt.nazwa, keyboard: true})
+        const znacznik = L.marker(latlng, {icon: ikona, title: obiekt.nazwa, alt: obiekt.nazwa, keyboard: true})
             .bindPopup(`<strong>${bezpiecznyTekst(obiekt.nazwa)}</strong><p>${bezpiecznyTekst(obiekt.etykieta)}<br>${bezpiecznyTekst(obiekt.miejsce)}</p><p><b>Moc / rodzaj:</b> ${bezpiecznyTekst(obiekt.moc)}</p><p>${bezpiecznyTekst(obiekt.opis)}</p><a href="#pogoda-obiektu">Pogoda w okolicy</a>`)
-            .on("click", function () { wybierzObiekt(obiekt); })
-            .addTo(warstwaObiektow);
+            .on("click", function () { wybierzObiekt(obiekt); });
+        znacznik.on("add", function () { znacznik.getElement().setAttribute("aria-label", obiekt.nazwa); });
         znaczniki.set(obiekt.id, znacznik);
-    });
+        return znacznik;
+    }}).addTo(warstwaObiektow);
     const liczba = widoczne.length;
     const forma = liczba === 1 ? "obiekt" : (liczba % 10 >= 2 && liczba % 10 <= 4 && (liczba % 100 < 12 || liczba % 100 > 14) ? "obiekty" : "obiektów");
     statusMapy.textContent = `Na mapie: ${liczba} ${forma}.`;
@@ -41,12 +47,9 @@ function aktualizujMape() {
 
 try {
     if (typeof L === "undefined") throw new Error("Brak biblioteki mapy");
-    mapa = L.map("mapa", {scrollWheelZoom: false}).setView([52.35, 19.05], 6);
+    mapa = utworzMapeOZE("mapa").setView([52.35, 19.05], 6);
     mapa.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(mapa);
+    dodajPodkladOZE(mapa);
     warstwaObiektow = L.layerGroup().addTo(mapa);
 } catch (blad) {
     statusMapy.textContent = "Nie udało się wczytać mapy. Sprawdź połączenie z internetem i odśwież stronę.";
@@ -69,6 +72,7 @@ function pokazLokalizacje(obiekt) {
 function przejdzDoMapy(obiekt) {
     if (!mapa) return;
     if (!znaczniki.has(obiekt.id)) {
+        szukajInstalacji.value = "";
         filtrEnergii.value = "wszystkie";
         aktualizujMape();
         przygotujListeObiektow();
@@ -83,13 +87,26 @@ function zmienFiltr() {
     aktualizujMape();
     przygotujListeObiektow();
     widokGrupy(grupa);
-    if (grupa.length && !grupa.includes(wybranyObiekt)) wybierzObiekt(grupa[0], false);
-    else zaznaczNaLiscie();
+    if (!grupa.length) {
+        wybranyObiekt = null;
+        if (kontrolerObiektu) kontrolerObiektu.abort();
+        numerPobraniaObiektu++;
+        wynikPogodyObiektu.textContent = "";
+        szczegolyWybranego.textContent = "";
+        statusPogodyObiektu.textContent = "Nie znaleziono pasujących instalacji. Zmień wyszukiwanie lub rodzaj energii.";
+        pokazNaMapie.hidden = true;
+    } else {
+        pokazNaMapie.hidden = !mapa;
+        if (!grupa.includes(wybranyObiekt)) wybierzObiekt(grupa[0], false);
+        else zaznaczNaLiscie();
+    }
 }
 
 filtrEnergii.addEventListener("change", zmienFiltr);
+szukajInstalacji.addEventListener("input", zmienFiltr);
 powrotMapy.addEventListener("click", function () {
     filtrEnergii.value = "wszystkie";
+    szukajInstalacji.value = "";
     zmienFiltr();
 });
 pokazNaMapie.addEventListener("click", function (e) {
@@ -97,79 +114,11 @@ pokazNaMapie.addEventListener("click", function (e) {
     if (wybranyObiekt) przejdzDoMapy(wybranyObiekt);
 });
 
-const wyborMiasta = document.querySelector("#wybor-miasta");
-const kontenerMiast = document.querySelector("#miasta");
-const statusPogody = document.querySelector("#status-pogody");
-const przyciskOdswiez = document.querySelector("#odswiez-pogode");
-let danePogodowe = null;
-let trwaPobieranie = false;
-
-miasta.forEach(function (miasto, indeks) {
-    const opcja = document.createElement("option");
-    opcja.value = String(indeks);
-    opcja.textContent = miasto.nazwa;
-    wyborMiasta.appendChild(opcja);
-});
-
-function pokazPogode() {
-    if (!danePogodowe) return;
-    kontenerMiast.innerHTML = miasta.map(function (miasto, indeks) {
-        if (wyborMiasta.value !== "wszystkie" && wyborMiasta.value !== String(indeks)) return "";
-        const aktualna = danePogodowe[indeks].current || {};
-        const slonce = ocenaSlonca(aktualna.shortwave_radiation, aktualna.is_day);
-        const wiatr = ocenaWiatru(aktualna.wind_speed_10m);
-        return `<article class="karta-pogody">
-            <div class="pogoda-naglowek">
-                <div><h3>${miasto.nazwa}</h3><p class="warunki">${opisPogody(aktualna.weather_code)} · ${pokazLiczbe(aktualna.temperature_2m, "°C", 1)}</p></div>
-                ${ilustracjaPogody(aktualna.weather_code, aktualna.is_day)}
-            </div>
-            <div class="parametr"><div class="parametr-naglowek"><strong>Słońce</strong><span>${pokazLiczbe(aktualna.shortwave_radiation, "W/m²", 1)}</span></div><span class="ocena ${slonce.klasa}">${slonce.tekst}</span></div>
-            <div class="parametr parametr-wiatrowy">
-                <div class="wiatr-opis"><div class="parametr-naglowek"><strong>Wiatr na 10 m</strong><span>${pokazLiczbe(aktualna.wind_speed_10m, "m/s", 1)}</span></div><span class="ocena ${wiatr.klasa}">${wiatr.tekst}</span></div>
-                ${ilustracjaWiatraka(aktualna.wind_speed_10m)}
-            </div>
-            <p class="karta-czas">Dane z: ${czasDanych(aktualna.time)}</p>
-        </article>`;
-    }).join("");
-}
-
-async function pobierzPogode() {
-    if (trwaPobieranie) return;
-    trwaPobieranie = true;
-    przyciskOdswiez.disabled = true;
-    statusPogody.textContent = "Pobieranie aktualnych danych pogodowych…";
-    const parametry = new URLSearchParams({
-        latitude: miasta.map(function (miasto) { return miasto.lat; }).join(","),
-        longitude: miasta.map(function (miasto) { return miasto.lon; }).join(","),
-        current: "temperature_2m,wind_speed_10m,shortwave_radiation,is_day,weather_code",
-        wind_speed_unit: "ms",
-        timezone: "Europe/Warsaw"
-    });
-    const kontroler = new AbortController();
-    const limit = window.setTimeout(function () { kontroler.abort(); }, 15000);
-    try {
-        const odpowiedz = await fetch(`https://api.open-meteo.com/v1/forecast?${parametry}`, {signal: kontroler.signal});
-        if (!odpowiedz.ok) throw new Error("Błąd odpowiedzi");
-        const wynik = await odpowiedz.json();
-        if (!Array.isArray(wynik) || wynik.length !== miasta.length) throw new Error("Niepełne dane");
-        danePogodowe = wynik.map(function (pozycja) { return pozycja || {}; });
-        statusPogody.textContent = "Dane modelowe Open-Meteo · czas lokalny w Polsce";
-        pokazPogode();
-    } catch (blad) {
-        statusPogody.textContent = danePogodowe
-            ? "Nie udało się odświeżyć pogody. Poniżej pozostają ostatnie pobrane dane — sprawdź ich godzinę."
-            : "Nie udało się pobrać pogody. Sprawdź połączenie z internetem i spróbuj ponownie.";
-    } finally {
-        window.clearTimeout(limit);
-        trwaPobieranie = false;
-        przyciskOdswiez.disabled = false;
-    }
-}
-
 const listaObiektow = document.querySelector("#lista-obiektow");
 const statusListyObiektow = document.querySelector("#status-listy-obiektow");
 const statusPogodyObiektu = document.querySelector("#status-pogody-obiektu");
 const wynikPogodyObiektu = document.querySelector("#wynik-pogody-obiektu");
+const szczegolyWybranego = document.querySelector("#szczegoly-wybranego");
 let wybranyObiekt = null;
 let kontrolerObiektu = null;
 let numerPobraniaObiektu = 0;
@@ -220,6 +169,7 @@ function zaznaczNaLiscie() {
 
 function wybierzObiekt(obiekt, przybliz = true) {
     wybranyObiekt = obiekt;
+    szczegolyWybranego.innerHTML = `<h4>${bezpiecznyTekst(obiekt.nazwa)}</h4><p>${bezpiecznyTekst(obiekt.etykieta)} · ${bezpiecznyTekst(obiekt.miejsce)}</p><p><strong>Moc / rodzaj:</strong> ${bezpiecznyTekst(obiekt.moc)}</p><p>${bezpiecznyTekst(obiekt.opis)}</p>`;
     zaznaczNaLiscie();
     if (przybliz) pokazLokalizacje(obiekt);
     pobierzPogodeObiektu(obiekt);
@@ -242,11 +192,9 @@ function pokazPogodeObiektu(obiekt, wynik) {
     const wiatr = ocenaWiatru(aktualna.wind_speed_10m);
     wynikPogodyObiektu.innerHTML = `<article class="karta-obiektu">
         <div class="pogoda-naglowek">
-            <div><h3>${bezpiecznyTekst(obiekt.nazwa)}</h3><p class="warunki-obiektu">${bezpiecznyTekst(obiekt.miejsce)}</p></div>
+            <div><h4>Aktualna pogoda w okolicy</h4></div>
             ${ilustracjaPogody(aktualna.weather_code, aktualna.is_day)}
         </div>
-        <p class="szczegoly-obiektu">${bezpiecznyTekst(obiekt.etykieta)} · ${bezpiecznyTekst(obiekt.moc)}</p>
-        <h4>Aktualna pogoda w okolicy</h4>
         <p class="opis-pogody-obiektu">${opisPogody(aktualna.weather_code)} · ${pokazLiczbe(aktualna.temperature_2m, "°C", 1)}</p>
         <div class="parametr"><div class="parametr-naglowek"><strong>Słońce</strong><span>${pokazLiczbe(aktualna.shortwave_radiation, "W/m²", 1)}</span></div><span class="ocena ${slonce.klasa}">${slonce.tekst}</span></div>
         <div class="parametr parametr-wiatrowy">
@@ -302,7 +250,9 @@ async function wczytajObiekty() {
         widokGrupy(obiekty);
         powrotMapy.hidden = !mapa;
         pokazNaMapie.hidden = !mapa;
-        wybierzObiekt(obiekty[0], false);
+        const parametr = new URLSearchParams(window.location.search).get("obiekt");
+        const wskazany = obiekty.find(o => String(o.id) === parametr);
+        wybierzObiekt(wskazany || obiekty[0], Boolean(wskazany));
     } catch (blad) {
         statusListyObiektow.textContent = "Nie udało się wczytać obiektów. Odśwież stronę i spróbuj ponownie.";
         statusPogodyObiektu.textContent = "Pogoda dla obiektu jest niedostępna.";
@@ -324,7 +274,3 @@ window.setInterval(function () {
     if (wybranyObiekt) pobierzPogodeObiektu(wybranyObiekt);
 }, 15 * 60 * 1000);
 
-wyborMiasta.addEventListener("change", pokazPogode);
-przyciskOdswiez.addEventListener("click", pobierzPogode);
-pobierzPogode();
-window.setInterval(pobierzPogode, 15 * 60 * 1000);
