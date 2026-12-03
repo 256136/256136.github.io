@@ -1,6 +1,6 @@
 const litery = {slonce: "S", wiatr: "W", woda: "H", biomasa: "B", biogaz: "G", geotermia: "T"};
 const filtrEnergii = document.querySelector("#filtr-energii");
-const szukajInstalacji = document.querySelector("#szukaj-instalacji");
+const wyborInstalacji = document.querySelector("#wybor-instalacji");
 const statusMapy = document.querySelector("#status-mapy");
 let obiekty = [];
 let mapa;
@@ -11,12 +11,23 @@ const powrotMapy = document.querySelector("#widok-polski");
 const pokazNaMapie = document.querySelector("#pokaz-na-mapie");
 
 
-function pasujaceObiekty() {
-    return obiekty.filter(function (obiekt) {
-        const tekst = `${obiekt.nazwa} ${obiekt.miejsce} ${obiekt.etykieta}`.toLocaleLowerCase("pl");
-        const pasuje = tekst.includes(szukajInstalacji.value.trim().toLocaleLowerCase("pl"));
-        return pasuje && (filtrEnergii.value === "wszystkie" || obiekt.rodzaj === filtrEnergii.value || (obiekt.inneRodzaje || []).includes(filtrEnergii.value));
+function pasujeRodzaj(obiekt) {
+    return filtrEnergii.value === "wszystkie" || obiekt.rodzaj === filtrEnergii.value || (obiekt.inneRodzaje || []).includes(filtrEnergii.value);
+}
+
+function uzupelnijWyborInstalacji() {
+    const poprzedniWybor = wyborInstalacji.value;
+    wyborInstalacji.replaceChildren(new Option("Wszystkie instalacje", ""));
+    obiekty.filter(pasujeRodzaj).sort((a, b) => a.nazwa.localeCompare(b.nazwa, "pl")).forEach(function (obiekt) {
+        wyborInstalacji.add(new Option(obiekt.nazwa, String(obiekt.id)));
     });
+    if (Array.from(wyborInstalacji.options).some(opcja => opcja.value === poprzedniWybor)) {
+        wyborInstalacji.value = poprzedniWybor;
+    }
+}
+
+function pasujaceObiekty() {
+    return obiekty.filter(obiekt => pasujeRodzaj(obiekt) && (!wyborInstalacji.value || String(obiekt.id) === wyborInstalacji.value));
 }
 
 function aktualizujMape() {
@@ -80,10 +91,12 @@ function przejdzDoMapy(obiekt) {
         return;
     }
     if (!znaczniki.has(obiekt.id)) {
-        szukajInstalacji.value = "";
         filtrEnergii.value = "wszystkie";
+        wyborInstalacji.value = "";
+        uzupelnijWyborInstalacji();
         aktualizujMape();
         przygotujListeObiektow();
+        pokazWykresMocy(obiekty, przejdzDoMapy);
     }
     wybierzObiekt(obiekt);
     document.querySelector("#mapa-tytul").focus({preventScroll: true});
@@ -102,20 +115,25 @@ function zmienFiltr() {
         numerPobraniaObiektu++;
         wynikPogodyObiektu.textContent = "";
         szczegolyWybranego.textContent = "";
-        statusPogodyObiektu.textContent = "Nie znaleziono pasujących instalacji. Zmień wyszukiwanie lub rodzaj energii.";
+        statusPogodyObiektu.textContent = "Nie znaleziono pasujących instalacji. Zmień wybraną instalację lub rodzaj energii.";
         pokazNaMapie.hidden = true;
     } else {
         pokazNaMapie.hidden = !mapa;
-        if (!grupa.includes(wybranyObiekt)) wybierzObiekt(grupa[0], false);
+        if (wyborInstalacji.value) wybierzObiekt(grupa[0]);
+        else if (!grupa.includes(wybranyObiekt)) wybierzObiekt(grupa[0], false);
         else zaznaczNaLiscie();
     }
 }
 
-filtrEnergii.addEventListener("change", zmienFiltr);
-szukajInstalacji.addEventListener("input", zmienFiltr);
+filtrEnergii.addEventListener("change", function () {
+    uzupelnijWyborInstalacji();
+    zmienFiltr();
+});
+wyborInstalacji.addEventListener("change", zmienFiltr);
 powrotMapy.addEventListener("click", function () {
     filtrEnergii.value = "wszystkie";
-    szukajInstalacji.value = "";
+    wyborInstalacji.value = "";
+    uzupelnijWyborInstalacji();
     zmienFiltr();
 });
 pokazNaMapie.addEventListener("click", function (e) {
@@ -258,6 +276,8 @@ async function wczytajObiekty() {
     try {
         obiekty = await pobierzObiekty();
         filtrEnergii.disabled = false;
+        uzupelnijWyborInstalacji();
+        wyborInstalacji.disabled = false;
         przygotujListeObiektow();
         aktualizujMape();
         widokGrupy(obiekty);

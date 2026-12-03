@@ -8,7 +8,7 @@
     <title>Mapa elektrowni OZE | EkoEnergia</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="https://256136.github.io/mapa-pogoda.html">
-    <link rel="stylesheet" href="style.css?v=24">
+    <link rel="stylesheet" href="style.css?v=25">
     <link rel="stylesheet" href="biblioteki/leaflet.css">
 </head>
 <body>
@@ -58,7 +58,12 @@
                     <p>Kliknij znacznik lub wybierz obiekt z listy poniżej, aby przybliżyć jego lokalizację.</p>
                 </div>
                 <div class="filtry-mapy">
-                <div class="wybor-filtra"><label for="szukaj-instalacji">Szukaj instalacji</label><input id="szukaj-instalacji" type="search" placeholder="Nazwa lub miejscowość" autocomplete="off"></div>
+                <div class="wybor-filtra">
+                    <label for="wybor-instalacji">Wybierz instalację</label>
+                    <select id="wybor-instalacji" disabled>
+                        <option value="">Wszystkie instalacje</option>
+                    </select>
+                </div>
                 <div class="wybor-filtra">
                     <label for="filtr-energii">Rodzaj energii</label>
                     <select id="filtr-energii" disabled>
@@ -134,6 +139,6 @@
     <script src="oze-wspolne.js?v=18"></script>
     <script src="biblioteki/chart.js"></script>
     <script src="wykresy.js?v=7"></script>
-    <script src="mapa-pogoda.js?v=22"></script>
+    <script src="mapa-pogoda.js?v=23"></script>
 </body>
 </html>

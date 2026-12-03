@@ -1330,7 +1330,7 @@ nav a:focus-visible { outline-color:#ffffff; }
 .filtry-mapy { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
 .filtry-mapy .wybor-filtra { flex:1 1 190px; }
 .filtry-mapy input { min-height:44px; width:100%; padding:8px 12px; border:1px solid #9db9a5; border-radius:6px; background:white; color:#203b2a; font:inherit; }
-#szukaj-instalacji:focus-visible { outline:3px solid #126c96; outline-offset:3px; }
+#wybor-instalacji:focus-visible { outline:3px solid #126c96; outline-offset:3px; }
 @media(max-width:768px) {
   nav ul { align-items:stretch; gap:4px; padding:0 0 10px; }
   nav a { text-align:left; padding:12px 16px; }
